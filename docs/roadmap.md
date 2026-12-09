@@ -1,0 +1,758 @@
+# Fourthwall — Roadmap
+
+**Status:** Living draft. The scope of v1 is still being decided and development has not started · **Date:** 2026-11-20
+
+## 0. How to use this document
+
+This is the entry point for a new working session: read it first, then the architecture (`docs/design/0001-architecture.md`), then every rule module the architecture lists. Besides the maintainer's claude-rules repository, a session needs nothing else.
+
+- **This is a living draft** until the maintainer declares it settled. While it is, features, milestones and phases may be added or removed, decisions are recorded here as they are made, and no milestone starts.
+- **Section 1** says what the MVP, v1 and post-v1 hold.
+- **Section 2** defines every milestone, `M1` to `M67`: what it delivers, what it depends on, and when it is done. Work on one milestone per branch, take them in numeric order, and never change a milestone's scope without the maintainer.
+- **Section 5** lists decisions that are deliberately still open. Each carries a proposed default and the milestone whose plan must settle it. Never settle one silently: ask the maintainer, as `core/workflow-core.md` requires when unsure between two designs.
+- **Settled decisions** are `D1` to `D20` and `D23` in architecture section 3, and `D21` and `D22` in section 1 here. Do not reopen them without the maintainer asking.
+- **References run one way.** This document cites the architecture. The architecture names no milestone and no phase, so renumbering here never touches it.
+- Anything neither document covers is not decided. Ask.
+
+## 1. Scope
+
+The maintainer made two decisions on 2026-11-23 that this section follows. They continue the numbering of the settled decisions in architecture section 3.
+
+| # | Decision | Choice |
+|---|---|---|
+| `D21` | Release tiers | Three: an MVP, then v1, then post-v1 |
+| `D22` | MVP line | One creator on localhost, with the canvas, without game rules and without the story package, which arrives in v1 |
+
+### 1.1 In scope for the MVP
+
+- **Accounts:** the first account registers and becomes the administrator, after which registration is closed; sign in, sign out, change password. A forgotten password cannot be recovered in the MVP; recovery arrives in v1 with the administrator's reset (`O6`).
+- **Stories:** a library of the creator's own stories. Each story has one owner and is not shared. The model already holds members with the three roles, and every command checks them, so that v1 adds sharing without reworking authorization (`O18`).
+- **Chapters:** ordered chapters that the reader sees, each shown with a number taken from its place in the order and with its title if it has one; every scene belongs to exactly one, and a new story starts with one (`D23`).
+- **Scenes and choices:** the kinds Choice, Linear and Ending; a scene title; narrative text, as plain text in paragraphs (`O19`); one image per scene; ordered, labeled choices and follow-ups. An image that no scene uses any more stays stored, unseen, until v1 brings the image library.
+- **Validation:** rules 1 to 6 and 9, without rule 6's warning for an unused image, run on demand, shown in a panel and as marks on the canvas.
+- **Canvas:** the map of one chapter at a time, with links to other chapters drawn as stubs; auto-layout, pan, zoom, drag, saved positions, adding scenes and links.
+- **Reading:** preview.
+- **Stale edits:** an edit based on an outdated version of a scene is refused, since two tabs of one creator can already conflict.
+- **Operations:** runs on localhost.
+
+Not in the MVP: game rules, sharing, the story package, deployment.
+
+### 1.2 Added in v1
+
+- **Accounts:** a display name; invitations, which the administrator issues and without which nobody else can register; an administrator who can remove accounts, reset a password and set storage quotas.
+- **Stories:** duplicate a story; a trash for deleted scenes and stories.
+- **Scenes and choices:** image alt text; an image library per story; search and filter in the scene list.
+- **Validation:** live validation; rule 6's warning for an unused image; rules 7, 8 and 10.
+- **Canvas:** re-layout on demand; keyboard access; browser-level tests (`O3`).
+- **Reading:** playtest with the full rules; starting a playtest from any scene with a chosen state.
+- **Game rules:** stats, inventory and flags; conditions, including visited scenes; once-only and hidden choices; effects, once-only or with rolled amounts; dice checks and random tables; cards; combat encounters with escape.
+- **Sharing:** members, roles, live updates, the conflict experience.
+- **Portability:** story package export and import; DOT and Mermaid exports; statistics.
+- **Operations:** hosted deployment, security pass, hardening on a real story, release.
+
+### 1.3 Post-v1 candidates
+
+None of these is planned. They are listed so that the MVP and v1 do not block them, most of all in the story package format (architecture section 5.10), which changes only by adding.
+
+- **Accounts:** email (invitations sent by the server, confirmation, password reset); account deletion by the creator; plans that give accounts different sets of features.
+- **Stories:** history with named snapshots and restore; story metadata (description, cover image, credits); parts, each an ordered group of consecutive chapters with a number taken from its place in the order and an optional title, as a chapter has, shown as headings in the dock's chapter list and to the reader on entering one. The concept is named Part. The maintainer considered parts on 2026-11-30 and left them for after v1: the canvas shows one chapter at a time, so a part would change the dock and not the map.
+- **Scenes and choices:** notes and tags; audio per scene; localization of story text.
+- **Validation:** rule-aware analysis and batch playthroughs (`O7`).
+- **Canvas:** full undo; duplicating a scene; an overview map of the whole story by chapter.
+- **Reading:** stat values shown inside narrative text.
+- **Game rules:** conditional effects; conditional text inside a scene; item detail (description, image, carry limit); items usable at any time and in combat; equipment that modifies stats; several enemies and enemy behaviour patterns; deck-builder mechanics (energy, draw, status effects, one-use cards); encounter win-rate estimates from simulated fights, which is part of `O7`.
+- **Sharing:** showing who else has the story open (`O12`).
+- **Portability:** a printable gamebook with numbered paragraphs.
+- **Operations:** scale-out beyond one server instance.
+
+### 1.4 Non-goals
+
+These hold for the MVP and for v1. Some of them return as post-v1 candidates in section 1.3.
+
+- **A player-facing game.** No publishing, no reader accounts, no saved games. The package format (`D18`) is the hand-off point to that future project.
+- **Real-time co-editing.** No live cursors, no presence list, no character-level merging.
+- **An offline or no-login mode.**
+- **Email.** No confirmation, no password reset by email, no notifications.
+- **Scale-out.** v1 runs as one server instance. Live updates between creators are in-process (architecture section 5.7).
+- **Image editing.** The tool ingests and displays images; it never modifies them. A thumbnail is the stored image drawn small by the browser, and none is generated (architecture section 5.6; decided on 2026-11-30).
+- **A scripting language.** Rules are structured data (architecture section 6).
+
+## 2. Milestones
+
+A **phase** is a versioned slice of this roadmap. A **milestone** is one independent unit of work: it is delivered on one `feature/M<number>-<description>` branch, reviewed once, and squash-merged as one commit that leaves the build clean, every test passing and, from `M13` on, the app running.
+
+Every milestone is defined below. The rules for using them:
+
+- **Numbers give the order.** `M1` to `M67` are assigned here and are globally sequential. Milestones are worked in numeric order only: a milestone starts when the one before it is merged. While this document is a living draft, milestones are renumbered whenever one is added, removed or moved, so the numbers always match the working order, and every reference to a renumbered milestone is updated in the same edit. The numbers are fixed from the moment the maintainer declares the document settled. After that, a milestone added between two others takes the number of the one before it and a letter (`M27a` comes after `M27` and before `M28`, and `M27b` after `M27a`), and one added at the end takes the next free number. A milestone is inserted only after the last one already merged. A removed milestone's number is retired and never reused. Each such change is a change of scope and needs the maintainer's approval.
+- **Dependencies are explicit.** Each milestone names the milestones it builds on. Numeric order satisfies every one of them, so a "Depends on" line says what a milestone relies on, not when it may start.
+- **Scope is what "Delivers" says.** Work that is not listed belongs to another milestone or is not planned. A milestone still needs its own plan approved before work starts (section 3); the plan says *how*, this section says *what*.
+- **Changing a milestone needs the maintainer.** Splitting one, merging two, adding one or moving scope between them is the maintainer's decision. Record it by editing this section in the same change. Once the document is settled, a new milestone is numbered as the first rule above says.
+- **Vertical units.** From Phase 3 on, a feature milestone delivers its commands, queries, read projections, components and tests together, so each one ends in something a creator can do. Every command on a story has its handler ask the `Story` whether the acting creator may do this, and its tests include a non-member and a Viewer being refused; every query's tests include a non-member getting nothing (architecture section 5.5). The administration use cases of `M48` are the one exception: the host checks their caller. The maintainer decided on 2026-11-27 that this holds from the first command, not from `M45`.
+- **Phase close.** The last milestone of a phase also closes it (clean version, annotated tag), as section 3 states.
+
+The MVP is Phases 1 to 5 (`M1` to `M30`). v1 is Phases 6 to 12 (`M31` to `M67`). The maintainer approved this map on 2026-11-23, and added `M43` on 2026-11-24. The maintainer accepted the definitions of the ten milestones added since the first draft (`M30`, `M34`, `M35`, `M36`, `M40`, `M41`, `M42`, `M43`, `M48`, `M61`) on 2026-11-24. Chapters (`D23`) added `M18` and `M27` on 2026-11-24 and widened several other milestones; the maintainer accepted those definitions on 2026-11-30. The maintainer added `M37`, the image library, on 2026-11-27. On 2026-11-30 the maintainer decided that a chapter shows a number taken from its place in the order, which `M18` and `M29` display, that a chapter's title is optional, and that `M1` creates the host as a minimal app, which `M8` prepares for `dotnet ef` and `M13` turns into the Blazor Web App.
+
+### Phase 1 — Foundation and Story Domain (`0.1.x`)
+
+*Exit: a story can be built and validated entirely in memory.*
+
+#### M1 — Repository scaffolding and CI
+
+Depends on: nothing.
+
+- **Delivers:** `Fourthwall.slnx`; `Directory.Build.props` (`net10.0`, nullable, warnings as errors, style enforcement in build, `IsPackable` false, `Version`); `Directory.Packages.props`; `global.json`; `.editorconfig`; the three layer projects, empty, and the host `Fourthwall.Web` as a minimal app that only builds and starts, all four with exactly the project references `architecture-clean` allows; the synced rule set with `.sync-source`; `CLAUDE.md`; the first real `README` (what the project is, its status, how to build and test); a CI workflow running restore, format check, build and test.
+- **Settles:** `O14`. `O13` was settled on 2026-11-23, before this milestone's plan (section 3).
+- **Done when:** a fresh clone builds with zero warnings, `dotnet format --verify-no-changes` passes, and CI is green.
+- **Review:** no `code-reviewer` agent exists yet, so the review runs as a fresh in-session subagent given the overlay's contract.
+
+#### M2 — Reviewer agent
+
+Depends on: `M1`.
+
+- **Delivers:** `.claude/agents/code-reviewer.md`, adapted from claude-rules' `templates/reviewer-subagent.md`, with model and effort pinned. Nothing else.
+- **Settles:** `O15`.
+- **Done when:** the agent, invoked on a branch, returns a findings report in the form the overlay describes.
+- **Review:** this branch adds the definition that would review it. Ask the maintainer who reviews it.
+
+#### M3 — Scene aggregate
+
+Depends on: `M1`.
+
+- **Delivers:** the `Scene` root and its `Choice` entity; the kinds Choice, Linear and Ending; the value objects `ChoiceLabel`, `EndingOutcome` and `ImageReference`; the id of the chapter the scene belongs to; the operations set title (`O21`), set text, move to another chapter, change kind (discarding the transitions the new kind cannot carry), add, relabel, retarget, move and remove a choice, set and clear the follow-up, attach and clear the image reference; one domain exception per invariant; `Fourthwall.Domain.UnitTests`.
+- **Settles:** `O10`.
+- **Done when:** every shape invariant has a test for state it allows and a test asserting its exception by type.
+
+#### M4 — Story aggregate
+
+Depends on: `M1`.
+
+- **Delivers:** the `Story` root with `StoryTitle`; the `Chapter` entity with an optional `ChapterTitle`, non-blank and bounded in length when given, a story being created with one untitled chapter and never left with none; add, reorder and remove a chapter, and set or clear its title; the `StoryMember` entity and the roles Owner, Editor and Viewer; create (the creator becomes Owner), rename, add a member, change a role, remove a member, transfer ownership; the exactly-one-Owner invariant; the start scene id; the role checks commands will ask (may this creator edit, may this creator manage members), each refusing with its own domain exception.
+- **Done when:** every invariant and every role check has allowing and refusing tests.
+
+#### M5 — Rules across aggregates
+
+Depends on: `M3`, `M4`.
+
+- **Delivers:** the domain services of architecture section 5.3: linking a scene to another scene of the same story; choosing a start scene that belongs to the story; placing a scene in a chapter that belongs to its story; removing a chapter, as `O26` decides; deleting a scene, which removes every transition targeting it from the scenes it is given and clears the story's start scene if it was the start.
+- **Settles:** `O26`.
+- **Done when:** each service is tested with real aggregates, including the refusals (a target in another story, a start scene from another story).
+
+#### M6 — Structural validation
+
+Depends on: `M3`.
+
+- **Delivers:** in Application: the structural snapshot records, chapters included; the graph-analyzer interface; validation rules 1 to 5 and 9; the typed report (rule, severity, message, and scene, choice and chapter ids); the `ValidateStory` query handler over a snapshot read interface and the analyzer, taking the acting creator's id and passing it to the read interface (architecture section 5.5); `Fourthwall.Application.UnitTests`.
+- **Done when:** each rule has tests for a snapshot that passes it and one that breaks it, including the skipped-rule cases (no start scene, no ending) and the read interface returning nothing, using test doubles for the read interface and the analyzer. The analyzer's double gives the answers each test states, so these tests prove how a rule turns the analyzer's answers into a report and not that the answers are right; `M7` proves that.
+
+#### M7 — Graph adapter and the story corpus
+
+Depends on: `M6`.
+
+- **Delivers:** the `internal sealed` adapter in Infrastructure over the graph library `O27` chooses (forward reachability, reverse reachability from a set, depth from one or several scenes); the start of `AddFourthwallInfrastructure`; the hand-built story corpus (valid stories, one per broken rule, pathological cycles including self-loops and exit-less loops); `Fourthwall.Infrastructure.UnitTests`.
+- **Settles:** `O27`.
+- **Done when:** every corpus story produces its hand-reasoned report through the real adapter and the real rules, and no type of the graph library is visible outside Infrastructure.
+
+### Phase 2 — Persistence and Images (`0.2.x`)
+
+*Exit: a story with images survives a full round trip through the real database, and two conflicting saves of one scene are detected.*
+
+#### M8 — Database foundation and Story persistence
+
+Depends on: `M4`, `M7`.
+
+- **Delivers:** `compose.yaml` for local PostgreSQL; the area's `DbContext`, registered through `IDbContextFactory<T>`; in the host, what `dotnet ef` needs to use it as the startup project (the design-time package reference and the call that registers Infrastructure), checked against the pinned version's documentation in the plan; the mapping and first migration for `stories`, `chapters` and `story_members`; the Story write interface (add, load, save, delete) and its implementation; the aggregate version and concurrency check; the Application-declared conflict exception of architecture section 5.5, which the write-interface implementation throws in place of EF Core's concurrency error, with the convention recorded in `CLAUDE.md`; the Testcontainers fixture and `Fourthwall.Infrastructure.IntegrationTests`. The pattern for mapping value objects and private state is settled here and reused by every later mapping.
+- **Settles:** `O11`.
+- **Done when:** the migration applies to an empty database; a story with chapters and members round-trips; of two saves made from the same loaded version, the second fails with the conflict exception and changes nothing.
+
+#### M9 — Scene persistence
+
+Depends on: `M3`, `M5`, `M8`.
+
+- **Delivers:** the `scenes` and `transitions` tables with foreign keys, each scene's chapter among them, and the check constraints that repeat the Domain's shape invariants; the Scene write interface (add, load one, load several, save, delete) and its implementation, with the same version and concurrency check; a way to save several aggregates in one transaction, used by scene deletion.
+- **Done when:** a scene of every kind round-trips with its choices in order; stories with cycles save and load; conflicting saves of one scene are detected while saves of two different scenes both succeed; a transition to a missing scene is rejected by the database; deleting a scene that others link to commits atomically.
+
+#### M10 — Structural snapshot reader
+
+Depends on: `M6`, `M7`, `M9`.
+
+- **Delivers:** the implementation of the snapshot read interface, projecting straight into the snapshot records and returning nothing to a creator who is not a member of the story; `AddFourthwallApplication`; `ValidateStory` running end to end.
+- **Done when:** each corpus story, saved to the database, produces the same report it produces in memory, and a creator who is not a member gets none.
+
+#### M11 — Image store
+
+Depends on: `M7`, `M8`.
+
+- **Delivers:** the Application image-store write interface and read interface; the one file-system implementation of both (hash-named files, streamed ingest, atomic publish, deduplication, lookups contained in the configured root); configuration for the root folder, the size limit and the accepted formats.
+- **Settles:** `O9`.
+- **Done when:** on a temporary folder, identical content yields one file; a path that escapes the root is refused; an oversized or unsupported upload is refused; a cancelled ingest leaves no file behind.
+
+#### M12 — Story images and image integrity
+
+Depends on: `M9`, `M10`, `M11`.
+
+- **Delivers:** the `story_images` table and the write side that records which story holds which image; the snapshot extended with scene image references and the story's stored images; the error of validation rule 6, a scene pointing at a missing image. Its warning for an unused image waits for the image library (`M37`).
+- **Done when:** a scene pointing at a missing image is an error, and a story with images round-trips.
+
+### Phase 3 — Accounts, Web Shell and Form-Based Editing (`0.3.x`)
+
+*Exit: a signed-in creator can author a complete story in the browser before any canvas exists.*
+
+#### M13 — Web host shell
+
+Depends on: `M10`.
+
+- **Delivers:** `Fourthwall.Web`, a minimal app since `M1`, turned into a Blazor Web App that is static SSR by default with Interactive Server available; the composition root completed, which calls the two registration methods and names no other Infrastructure type; the layout, error and not-found pages; the connection string from user-secrets or the environment; `Fourthwall.Web.UnitTests` with its first bUnit test.
+- **Done when:** the app starts against the compose database and serves its home page, and CI builds and tests the host.
+
+#### M14 — Accounts
+
+Depends on: `M13`.
+
+- **Delivers:** in the host: the Identity user type with a `Guid` key; the accounts `DbContext` in its own schema with its own migrations history; register, sign-in, sign-out and change-password pages as static SSR; registration open only while the server has no account, with that first account made the administrator (`D12`); lockout after repeated failures; pages that require sign-in by default; `Fourthwall.Web.IntegrationTests` over real PostgreSQL.
+- **Done when:** integration tests cover the first registration and its account being the administrator, a second registration being refused, sign in, sign out, change password, lockout, and an anonymous request being sent to sign-in.
+
+#### M15 — Visual direction
+
+Depends on: `M14`.
+
+- **Delivers:** `docs/design/0002-visual-direction.md` (palette, type, spacing, layout, copy register, quality checklist); the tokens in the global stylesheet; the shell and account pages restyled to it.
+- **Done when:** the maintainer approves the document, and the handoff carries screenshots of the shell and account pages.
+
+#### M16 — Story library
+
+Depends on: `M9`, `M12`, `M14`.
+
+- **Delivers:** `CreateStory` (the creator becomes Owner and the story gets its first chapter), `RenameStory`, `DeleteStory` (with its scenes and image records, deleted by set through each write interface in one transaction, as architecture section 5.3 describes), `ListStories` (the stories the creator is a member of, with their role); the library page, interactive; recently opened stories, with where they are remembered decided in the plan.
+- **Done when:** a creator sees only stories they belong to; a non-member's rename or delete is refused inside Application, as are a Viewer's rename and an Editor's delete (architecture section 5.8); the library works in the browser.
+
+#### M17 — Editor page and scene editing
+
+Depends on: `M16`.
+
+- **Delivers:** the editor page for one story, interactive; the per-circuit editor session, the one place that runs a command and then the queries for what it changed, a deviation recorded in `CLAUDE.md` (architecture section 5.7); the dock with the scene list and the selected scene's form; `AddScene` (into a chapter), `SetSceneTitle`, `EditSceneText`, `ChangeSceneKind` (with outcome), `DeleteScene`, `SetStartScene`; the queries for the scene list and one scene's detail; every edit carrying the version it was based on; a conflict translated into a reload prompt; autosave on each committed edit.
+- **Done when:** scenes can be added, titled, edited, re-kinded, deleted and marked as start in the browser; a non-member gets not-found; a stale edit shows the reload prompt instead of overwriting.
+
+#### M18 — Chapters in the editor
+
+Depends on: `M17`.
+
+- **Delivers:** `AddChapter`, `RenameChapter` (which sets or clears the title), `MoveChapter`, `RemoveChapter`, `MoveSceneToChapter`; the chapter list in the dock, in reader-facing order, each chapter shown with the number its place gives it and its title if it has one, with one chapter current; the scene list showing the current chapter's scenes; a new scene added to the current chapter.
+- **Done when:** in the browser, chapters can be added, reordered and removed, a chapter's title can be set, changed and cleared, and a scene can be moved from one chapter to another; after any of those, each chapter's number matches its place in the list; the last chapter cannot be removed; and removing a chapter that still holds scenes does what `O26` decides.
+
+#### M19 — Transition editing
+
+Depends on: `M17`, `M18`.
+
+- **Delivers:** `AddChoice`, `RelabelChoice`, `RetargetChoice`, `MoveChoice`, `RemoveChoice`, `SetFollowUp`, `ClearFollowUp`; the dock's transition editor, listing choices in reader-facing order with a target picker grouped by chapter.
+- **Done when:** a complete branching story can be wired through the dock, and each refusal (blank label, target in another story, a choice on a non-Choice scene) shows its own message.
+
+#### M20 — Scene images in the dock
+
+Depends on: `M12`, `M17`.
+
+- **Delivers:** `AttachSceneImage`, `ClearSceneImage`, `OpenSceneImage`; the authorized endpoint that serves an image only to members of its story and tells the browser it may keep its own copy, with the address and the caching headers settled in the plan (architecture section 5.6); the upload control with server-side size and format checks; the image preview in the dock.
+- **Done when:** an image can be attached, previewed, replaced and cleared; a non-member's request for the image is refused; an invalid upload is refused with a message.
+
+#### M21 — Validation panel
+
+Depends on: `M12`, `M17`.
+
+- **Delivers:** the dock's validation panel: run `ValidateStory` on demand, list errors and warnings by severity, and select the scene or chapter at fault from a problem.
+- **Done when:** every violation of rules 1 to 6 and 9 in a story appears in the panel, and picking a problem selects its scene or chapter.
+
+### Phase 4 — Interactive Canvas (`0.4.x`)
+
+*Exit: the primary authoring loop happens on the canvas; the dock is the detail view.*
+
+#### M22 — Story map query and auto-layout
+
+Depends on: `M19`.
+
+- **Delivers:** `GetStoryMap` for one chapter (each of its scenes with its kind, its title, a text excerpt and its image reference; each transition with its label; and, for a transition that enters or leaves the chapter, the chapter and scene at its far end); the plain canvas model classes (nodes, links, geometry); auto-layout that places every scene of the chapter without a saved position by depth from the chapter's entry scenes (the story's start scene, and any scene reached from another chapter), with the rest in a trailing column.
+- **Done when:** the layout is unit-tested for stories with no start, for a chapter with no entry scene, with cycles, and with unreachable scenes, and no two scenes share a position.
+
+#### M23 — Static canvas
+
+Depends on: `M15`, `M20`, `M22`.
+
+- **Delivers:** the canvas design plan added to `0002-visual-direction.md`; SVG node components (styled by kind, with the scene's image drawn small as its thumbnail) and labeled link components, each with scoped styles; stub components for transitions that enter or leave the chapter, each naming the chapter and scene at its far end; the map fitted to the view; selection in sync between canvas and dock.
+- **Done when:** a chapter renders as a readable map, and selecting a scene on the canvas or in the dock selects it in the other.
+
+#### M24 — Scene placement
+
+Depends on: `M22`.
+
+- **Delivers:** the `ScenePlacement` aggregate, its table and write interface; `PlaceScene`; saved positions returned by `GetStoryMap`, with auto-layout filling in only the scenes that have none; deleting a scene or a story removing its placements.
+- **Settles:** `O2`.
+- **Done when:** a saved position survives a reload and survives edits to its scene, and deleting a scene or a story removes its placements.
+
+#### M25 — Pan, zoom and node drag
+
+Depends on: `M23`, `M24`.
+
+- **Delivers:** the viewport class (pan, zoom about a point, fit, centre on a scene) and the gesture state machine, both plain C#; the JS module (pointer capture, non-passive wheel, resize observation), which applies pan and zoom to the map in the browser and reports the viewport when the gesture ends, and which coalesces drag events to one call per animation frame with latest-wins backpressure; toolbar view controls; a drag saved through `PlaceScene` on release; the module's pan and zoom arithmetic as pure functions with JavaScript unit tests written first, and one file of cases read by both the C# tests and the JavaScript tests (architecture section 5.7); the JavaScript test runner added to CI and to the `README`'s prerequisites, with where those tests live settled in the plan.
+- **Settles:** `O28`.
+- **Done when:** the viewport and gesture classes are unit-tested without a browser; the module's pan and zoom functions pass the same cases as the viewport class, in CI; the map pans, zooms and drags in the browser; and the interaction has been tried on localhost with a network delay added at the operating-system level, at several round-trip values (50, 100 and 200 ms are placeholders, confirmed in the plan). Pan and zoom must stay smooth at every value. The result for node drag at each value is reported to the maintainer, who decides whether drag also needs a browser-side preview.
+
+#### M26 — Authoring on the canvas
+
+Depends on: `M25`.
+
+- **Delivers:** adding a scene where the creator points; drawing a link by dragging from one scene to another, which adds a choice or sets a follow-up according to the source's kind; selecting a link to edit it in the dock.
+- **Done when:** a story can be built from an empty map using the canvas for structure and the dock for detail.
+
+#### M27 — Chapters on the canvas
+
+Depends on: `M18`, `M26`.
+
+- **Delivers:** following a stub, which opens the other chapter with the scene at the stub's far end selected and centred; selecting a scene in the dock opening its chapter on the canvas; moving a scene to another chapter from the canvas; a link to a scene in another chapter, made through the dock's target picker, appearing as a stub at once.
+- **Done when:** a story of several chapters can be built and walked through on the canvas; every transition that crosses a chapter boundary appears as a stub at both of its ends; and following a stub always lands on the scene at its far end.
+
+#### M28 — Validation overlays
+
+Depends on: `M21`, `M25`, `M27`.
+
+- **Delivers:** marks on the scenes a report blames and on the links leaving them, distinct for errors and warnings; picking a problem in the dock opens its chapter and centres its scene.
+- **Done when:** every problem in the panel is visible on the map, and the marks never show a stale report.
+
+### Phase 5 — Preview and MVP Close (`0.5.x`)
+
+*Exit: the MVP. One creator designs, validates and reads through a story on localhost.*
+
+#### M29 — Preview walkthrough
+
+Depends on: `M19`, `M20`.
+
+- **Delivers:** the `PlayableStory` value object in Domain, the immutable story the engine reads, and `GetPlayableStory`, whose response carries it; the first cut of the `Playthrough` engine (current scene, path taken, choose, go back, restart); the preview surface, whose component holds the engine and calls it directly, a deviation recorded in `CLAUDE.md` (architecture section 5.9), showing each scene's text and image and its choices, and each chapter's number, with its title if it has one, when the reader enters it.
+- **Done when:** a story can be read from its start to any ending, and preview copes with an unfinished story (no start, a scene with no way out) by saying so.
+
+#### M30 — MVP close
+
+Depends on: `M29`.
+
+- **Delivers:** one real story authored from start to finish on localhost; fixes, with tests, for what that exercise finds; a judgement of how the canvas loads with that story's images (the image risk in architecture section 8); the `README`, kept current since `M1`, completed to say what the MVP does and how to run it locally (prerequisites, the compose database, the connection string, applying the migrations, the first sign-in).
+- **Done when:** the maintainer accepts the MVP on that story, and a clean machine can be brought to a running local app by following the `README` alone. This milestone closes Phase 5, and its tag, `v0.5.0`, is the MVP.
+
+### Phase 6 — Authoring Completion (`0.6.x`)
+
+*Exit: the editor validates as the creator works, can be used without a pointer, and gives insight into a large story.*
+
+#### M31 — Canvas keyboard access
+
+Depends on: `M26`.
+
+- **Delivers:** keyboard equivalents for every canvas action: moving between scenes, selecting, moving a scene, adding a scene, starting and completing a link, panning and zooming; visible focus.
+- **Done when:** a story can be authored on the canvas without a pointer.
+
+#### M32 — Browser-level tests
+
+Depends on: `M26`.
+
+- **Delivers:** per `O3`, either a small browser test suite covering what bUnit cannot (JS interop, prerender handoff, render-mode wiring, one pan, one zoom, one drag and one drawn link), or a written statement in `CLAUDE.md` that these are accepted as an untested boundary.
+- **Settles:** `O3`.
+- **Done when:** the suite runs in CI, or the statement is approved by the maintainer.
+
+#### M33 — Live validation
+
+Depends on: `M28`.
+
+- **Delivers:** validation re-run after every change, debounced through `TimeProvider`; a problem count that is always visible; the panel and overlays updating without being asked.
+- **Done when:** the debounce is unit-tested with a fake clock, and a broken story shows its count within one debounce interval of the edit that broke it.
+
+#### M34 — Re-layout on demand
+
+Depends on: `M25`.
+
+- **Delivers:** a toolbar command that lays the current chapter's map out again by the auto-layout's rule, after the creator confirms that it replaces every saved position; the command that saves the new positions in one transaction.
+- **Done when:** a tangled map takes the auto-layout's arrangement in one action, the new positions survive a reload, and declining the confirmation changes nothing.
+
+#### M35 — Scene search and filter
+
+Depends on: `M17`.
+
+- **Delivers:** a search box over the dock's scene list that matches scene titles and narrative text; a filter by scene kind; the query behind them; picking a result opens the scene's chapter, selects the scene in the dock and centres it on the canvas.
+- **Done when:** a scene is found by a word from its title or from its text in a story of several hundred scenes, and the query returns nothing to a creator who does not belong to the story.
+
+#### M36 — Image alt text
+
+Depends on: `M20`, `M21`, `M23`, `M29`.
+
+- **Delivers:** alternative text stored on the scene beside its image reference; the field in the dock; the text used as the image's `alt` on the canvas, in the dock and in preview; validation rule 10, a warning for a scene image that has none.
+- **Done when:** alt text round-trips, is rendered wherever the image is, and is cleared with the image; a scene image without it appears in the validation panel as a warning.
+
+#### M37 — Story image library
+
+Depends on: `M20`, `M21`.
+
+- **Delivers:** `ListStoryImages` (each image the story holds, with the scenes that use it); `RemoveStoryImage`, refused while a scene uses the image; choosing one of the story's images for a scene in place of uploading; the image library panel in the dock, which shows each image as a thumbnail and marks the unused ones; the warning of validation rule 6 for an image no scene uses. Whether an image can be uploaded straight into the library is settled in the plan.
+- **Done when:** an image stays in the library after its scene clears it, can be given to another scene without uploading again, and can be removed once no scene uses it; removing an image a scene still uses is refused with a message; and an unused image appears in the validation panel as a warning.
+
+#### M38 — Graph exports
+
+Depends on: `M17`.
+
+- **Delivers:** `ExportStoryGraph` in DOT and in Mermaid, through the graph adapter; a download control.
+- **Done when:** the exports of the corpus stories match expected text, and both formats download from the editor.
+
+#### M39 — Story statistics
+
+Depends on: `M17`.
+
+- **Delivers:** `GetStoryStatistics`: scene counts by kind, ending counts by outcome, depth and branching factor; a statistics view in the dock.
+- **Settles:** `O8`.
+- **Done when:** each figure is unit-tested on the corpus stories, including stories with cycles.
+
+### Phase 7 — Story Management (`0.7.x`)
+
+*Exit: a deleted scene or story can be recovered, and a story can be copied.*
+
+#### M40 — Trash
+
+Depends on: `M16`, `M17`.
+
+- **Delivers:** deleting a scene or a story moves it to a trash instead of destroying it; a trash view listing what was deleted and when; restoring an item; deleting an item for good, which is the only way its rows are removed. An Editor restores a scene or deletes it for good; only the Owner moves the story to the trash, restores it or deletes it for good, and a trashed story is listed only in its Owner's trash (architecture section 5.8).
+- **Settles:** `O22`.
+- **Done when:** a deleted scene or story is restored with its title, text, image and outgoing transitions; nothing in the trash appears on the map, in validation or in preview; deleting for good leaves nothing behind; and an Editor is refused each action on a trashed story.
+
+#### M41 — Duplicate a story
+
+Depends on: `M16`.
+
+- **Delivers:** `DuplicateStory`, allowed to the Owner and an Editor as export is (`O16`): a new story owned by the acting creator, with fresh ids and copies of every chapter, scene, transition, placement and image record; a control in the library. A later milestone that adds data to a story (the rulebook, encounters) extends the copy.
+- **Done when:** the copy produces the same validation report as the original, changing either never changes the other, and neither a non-member nor a Viewer can duplicate it.
+
+### Phase 8 — Collaboration and Administration (`0.8.x`)
+
+*Exit: two creators work on one story at once, see each other's changes, and never lose an edit silently; an administrator can look after the server's accounts.*
+
+#### M42 — Display name
+
+Depends on: `M14`.
+
+- **Delivers:** a display name on the account, asked for at registration and editable on an account page; the name shown in the shell; a rule for accounts created before the name existed, settled in the plan.
+- **Done when:** integration tests cover setting the name at registration, changing it, and an account that predates it.
+
+#### M43 — Invitations
+
+Depends on: `M14`, `M42`.
+
+- **Delivers:** in the host: an administration area that only the administrator reaches, as static SSR pages; issuing an invitation for an email address, which yields a single-use link with an expiry for the administrator to pass on; a list of pending invitations, each of which can be revoked; registration through an invitation link, accepting only the address the invitation names.
+- **Done when:** integration tests cover registering through an invitation, and each refusal: no invitation, one that is expired, revoked or already used, a different email address, and a creator who is not the administrator trying to issue one.
+
+#### M44 — Member management
+
+Depends on: `M16`, `M42`.
+
+- **Delivers:** the host's accounts lookup service (an account id by email, display names for a set of ids), which uses short-lived contexts and is the only way an interactive component reaches account data (architecture section 5.8); `AddStoryMember` (the host finds the creator by email and passes the id), `ChangeMemberRole`, `RemoveStoryMember`, `TransferOwnership`, `ListStoryMembers`; the members view; shared stories listed in each member's library with their role.
+- **Done when:** only the Owner can manage members; the story always has exactly one Owner; adding an address that no account uses says so plainly and points the Owner to the administrator's invitations. A signed-in creator can therefore learn whether an address has an account on this server, which the maintainer accepted on 2026-11-27.
+
+#### M45 — The read-only editor
+
+Depends on: `M44`.
+
+- **Delivers:** a read-only dock and canvas for Viewers; what `O4` allows a Viewer beyond reading, applied to the queries and controls it concerns; a check that every command written so far has its test of a Viewer being refused, with any missing one added. The refusals themselves are not new here: every command has refused a Viewer since it was written (section 2, "Vertical units").
+- **Settles:** `O4`.
+- **Done when:** a Viewer can do what `O4` allows and nothing else, with the refusals enforced below the host (architecture section 5.5).
+
+#### M46 — Live updates
+
+Depends on: `M33`, `M39`.
+
+- **Delivers:** the in-process broadcaster; the editor session of `M17` extended to tell it after each command and to listen to it; the library, canvas, dock, validation and statistics refreshing when another creator saves.
+- **Done when:** a host integration test with two sessions shows one seeing the other's change, and a circuit that closes leaves no subscription behind.
+
+#### M47 — Conflict experience
+
+Depends on: `M46`.
+
+- **Delivers:** the reload prompt that keeps an uncommitted draft visible when someone else changed the scene; defined behaviour when the scene being edited, the selected link's target, or the story itself is deleted by someone else; integration tests for the delete-while-linking race.
+- **Done when:** no sequence of two creators' edits loses a committed change or silently discards a draft.
+
+#### M48 — Server administrator
+
+Depends on: `M43`, `M44`.
+
+- **Delivers:** the administration use cases `RemoveCreator` and `ListStorageByOwner`, which take no acting creator and are called only from the administration area (architecture section 5.5); in the administration area: a page listing accounts with the storage their images use; removing an account (`O24`); resetting an account's password to a one-time value the administrator passes on, which the creator must replace at the next sign-in; a storage quota per account, counted over the stories it owns, read from configuration and enforced by the handler that accepts an upload.
+- **Settles:** `O24`, `O25`.
+- **Done when:** integration tests prove a creator who is not an administrator is refused at each administration page and each of its form posts; a reset password signs in once and forces a change; an upload over the quota is refused with a message; and removing an account does what `O24` decides.
+
+### Phase 9 — Game Rules: State, Conditions and Dice (`0.9.x`)
+
+*Exit: a story's rules for state, conditions and checks are authored and validated.*
+
+#### M49 — Game rules document
+
+Depends on: nothing. It is written in its numeric place, after `M48`, and must be approved before `M50` starts.
+
+- **Delivers:** `docs/design/0003-game-rules.md`, written from architecture section 6 and the maintainer's decisions on it. No code.
+- **Settles:** `O1`.
+- **Done when:** the maintainer approves the document. No later milestone of Phases 9 to 11 starts before that.
+
+#### M50 — Rulebook: stats, items and flags
+
+Depends on: `M17`, `M49`.
+
+- **Delivers:** the `Rulebook` aggregate with stat, item and flag definitions and starting values; its tables, write interface and commands; `GetRulebook`; the rulebook editor in the dock.
+- **Done when:** definitions can be added, changed and removed with their invariants enforced, and the rulebook has its own version so editing it never conflicts with editing a scene.
+
+#### M51 — Conditions on choices
+
+Depends on: `M26`, `M29`, `M50`.
+
+- **Delivers:** the `Condition` value object, with nested ALL and ANY groups and the predicates of architecture section 6.2, including stat against stat and scene visited; conditions stored on choices; the *hidden when unavailable* and *once-only* marks on a choice; the condition editor in the dock; conditional links drawn distinctly on the canvas; the part of validation rule 7 that covers conditions.
+- **Done when:** a condition that names an undefined stat, item or flag, or a scene that no longer exists, is a validation error, and preview still offers every choice.
+
+#### M52 — Effects on scenes and choices
+
+Depends on: `M50`.
+
+- **Delivers:** the `DiceExpression` value object; the `Effect` value objects, whose amounts are a fixed number or a dice roll; the *once-only* mark on an effect; effects stored on scenes and on choices, in order; the effect editor in the dock; the rulebook's default death ending; the part of validation rule 7 that covers effects.
+- **Done when:** an effect that names an undefined stat, item or flag is a validation error, and effects keep their order, their marks and their dice through a round trip.
+
+#### M53 — Dice checks and random tables
+
+Depends on: `M26`, `M29`, `M50`, `M52`.
+
+- **Delivers:** check choices, roll-over or roll-under, with a success target and a failure target; table choices with a target for each result range; the check and table editors in the dock; check and table links drawn with every outcome on the canvas; validation rule 3 extended to require both targets of a check and, for a table, ranges that cover every total exactly once; the part of rule 7 that covers checks.
+- **Done when:** a check with a missing target or an undefined stat is a validation error, as is a table with a gap, an overlap or a missing target; preview offers a check or a table as a pick among its outcomes.
+
+### Phase 10 — Combat Encounters (`0.10.x`)
+
+*Exit: card- and dice-based encounters are authored and validated.*
+
+#### M54 — Cards and the starting deck
+
+Depends on: `M52`.
+
+- **Delivers:** card definitions and the starting deck in the rulebook, with a card's roll optionally adding a stat; the add-card and remove-card effects; the card editor in the dock; the part of validation rule 7 that covers cards.
+- **Done when:** cards can be defined and the starting deck composed, and an effect naming an undefined card, or a card naming an undefined stat, is a validation error.
+
+#### M55 — Encounter scenes
+
+Depends on: `M26`, `M29`, `M50`, `M52`.
+
+- **Delivers:** the Encounter scene kind with its enemy definition, its victory and defeat targets and its optional escape target; its persistence; the encounter editor in the dock; the encounter node and its outcome links on the canvas; validation rule 3 extended to encounters.
+- **Done when:** an encounter missing its victory or its defeat target is a validation error, and preview offers an encounter as a pick among its outcomes.
+
+#### M56 — Rulebook consistency
+
+Depends on: `M54`, `M55`.
+
+- **Delivers:** validation rule 8: starting values within their bounds, a health stat designated when the story has an encounter or a death effect, a non-empty starting deck when the story has an encounter.
+- **Done when:** each inconsistency is reported as an error naming what is missing.
+
+### Phase 11 — Playtest (`0.11.x`)
+
+*Exit: a creator plays a story from its start, or from any scene, to an ending with every rule applied.*
+
+#### M57 — Playthrough engine: state, conditions and effects
+
+Depends on: `M29`, `M51`, `M52`.
+
+- **Delivers:** the `Playthrough` engine extended with a rules-on mode: starting state from the rulebook, the history of visited scenes and of used once-only choices and effects, conditions gating choices, hidden and once-only choices, effects on entering a scene and on taking a choice with fixed or rolled amounts, the default death ending; the seeded dice source and how it reaches the engine. Preview remains the same engine with rules off.
+- **Done when:** every condition and effect form is unit-tested with fixed inputs, including a once-only effect inside a loop, and the same seed and the same picks always produce the same playthrough.
+
+#### M58 — Playtest surface
+
+Depends on: `M57`.
+
+- **Delivers:** the playtest surface: play with rules on, locked choices shown as locked, hidden choices left out, a state panel (stats, inventory, flags), a log of every effect, restart, and replay from a seed.
+- **Done when:** a story with conditions and effects can be played to an ending in the browser, and a replay from the logged seed repeats it.
+
+#### M59 — Dice checks and random tables in play
+
+Depends on: `M53`, `M58`.
+
+- **Delivers:** check and table resolution in the engine; the roll shown on the playtest surface and written to the log.
+- **Done when:** checks of both forms are unit-tested at the boundary of success and failure, tables at the edges of each range, and a playtest shows each roll with its dice and its modifier and difficulty, or its range.
+
+#### M60 — Combat in play
+
+Depends on: `M54`, `M55`, `M58`.
+
+- **Delivers:** encounter resolution in the engine (draw, hand, play, pass or escape, card effects with a stat added to a roll, enemy attack, discard and reshuffle, victory, defeat and escape); the combat view on the playtest surface; the deck in the state panel.
+- **Done when:** every card effect and every outcome is unit-tested with fixed dice, and an encounter can be fought to victory, to defeat and to an escape in the browser.
+
+#### M61 — Playtest from any scene
+
+Depends on: `M58`.
+
+- **Delivers:** starting a playtest at a chosen scene, with state the creator sets first (stat values, inventory, flags and deck, beginning from the rulebook's starting values); the control on the canvas and in the dock; the chosen scene and state written at the head of the log, so the run can be repeated.
+- **Done when:** a playtest started at a deep scene with edited state behaves as one that reached that scene with that state, and state outside the rulebook's bounds is refused.
+
+### Phase 12 — Story Package, Hardening and Release (`1.0.0`)
+
+*Exit: the full promise of architecture section 1, demonstrable on a real story on a hosted server.*
+
+#### M62 — Package format and export
+
+Depends on: `M56`.
+
+- **Delivers:** `docs/design/0004-story-package-format.md`; `ExportStoryPackage`, writing the manifest (story, chapters, scenes, transitions, rulebook, encounters, and positions under the `editor` section) and the referenced images into a zip; a download control.
+- **Settles:** `O16`, and the part of `O19` that is still open.
+- **Done when:** the manifest of an exported corpus story matches its specification, and only the roles `O16` allows can export.
+
+#### M63 — Package import
+
+Depends on: `M62`.
+
+- **Delivers:** `ImportStoryPackage`: the manifest and every image validated before anything is written, fresh ids for everything, one transaction, the importer as Owner; an upload control.
+- **Done when:** export followed by import yields a story that validates and plays identically; importing the same package twice yields two independent stories; a malformed or oversized package is refused and leaves nothing behind.
+
+#### M64 — Deployment
+
+Depends on: `M14`.
+
+- **Delivers:** how the server is built, configured, migrated and run, as `O5` decides; a health endpoint; a cleanup step the operator runs, which removes the image files that no story holds; operator notes covering configuration, the image folder, backups and upgrades.
+- **Settles:** `O5`.
+- **Done when:** a clean machine can be brought to a running server by following the operator notes alone, and the cleanup step removes a file no story holds and leaves every file a story holds.
+
+#### M65 — Security pass
+
+Depends on: `M60`, `M63`.
+
+- **Delivers:** a review, with fixes and tests, of authorization on every use case and endpoint, upload validation, path containment, antiforgery, transport security and sign-in lockout.
+- **Done when:** every command, query and endpoint has a test proving a non-member and an under-privileged member are refused, and the administration use cases are called from the administration area only.
+
+#### M66 — Hardening on a real story
+
+Depends on: `M64`.
+
+- **Delivers:** a large, real story authored on a deployed server; measurements of the canvas over a real network, including how a chapter with many images loads; fixes for what the exercise finds.
+- **Done when:** the maintainer accepts the editor's behaviour on that story.
+
+#### M67 — Documentation and release
+
+Depends on: `M65`, `M66`.
+
+- **Delivers:** the `README` walkthrough with screenshots; the design documents brought up to date; version `1.0.0`; the `v1.0.0` tag.
+- **Done when:** the maintainer approves the release.
+
+### 2.1 Feature checklist
+
+Every feature is traceable to the milestones that deliver it:
+
+| Tier | Feature | Milestones |
+|---|---|---|
+| MVP | Scenes of kind Choice, Linear, Ending, with a title; ordered labeled choices; one start scene | `M3`, `M4`, `M5` |
+| MVP | Chapters: numbered by their order, optionally titled, one per scene | `M4`, `M5`, `M18` |
+| MVP | Structural validation rules 1 to 5 and 9; cycles legal and analyzed | `M6`, `M7` |
+| MVP | Durable storage | `M8`, `M9`, `M10` |
+| MVP | Image attach with content-hashed files; image integrity validation | `M11`, `M12`, `M20` |
+| MVP | Accounts: the first account, sign-in, change password | `M14` |
+| MVP | Story library with recent stories | `M16` |
+| MVP | Form-based editing of scenes, transitions and images | `M17`, `M19`, `M20` |
+| MVP | On-demand validation panel with navigation | `M21` |
+| MVP | Canvas: nodes, links, auto-layout | `M22`, `M23` |
+| MVP | Canvas: pan, zoom, drag, saved positions | `M24`, `M25` |
+| MVP | Canvas authoring; canvas and dock in sync | `M23`, `M26` |
+| MVP | One chapter per canvas view; links between chapters as stubs | `M22`, `M23`, `M27` |
+| MVP | Validation overlays | `M28` |
+| MVP | Preview walkthrough | `M29` |
+| MVP | The MVP accepted on a real story; a `README` for running locally | `M30` |
+| v1 | Canvas keyboard access; browser-level tests | `M31`, `M32` |
+| v1 | Live validation with a visible problem count | `M33` |
+| v1 | Re-layout on demand | `M34` |
+| v1 | Scene search and filter | `M35` |
+| v1 | Image alt text | `M36` |
+| v1 | Image library per story | `M37` |
+| v1 | DOT and Mermaid exports | `M38` |
+| v1 | Story statistics | `M39` |
+| v1 | Trash for scenes and stories | `M40` |
+| v1 | Duplicate a story | `M41` |
+| v1 | Display name | `M42` |
+| v1 | Registration by invitation | `M43` |
+| v1 | Multi-creator editing with roles | `M44`, `M45` |
+| v1 | Live updates and conflict detection | `M46`, `M47` |
+| v1 | Server administrator, password reset, storage quotas | `M48` |
+| v1 | Game state: stats, inventory, flags | `M50` |
+| v1 | Conditions, effects, dice checks | `M51`, `M52`, `M53` |
+| v1 | Combat encounter authoring | `M54`, `M55`, `M56` |
+| v1 | Story simulation with full game state | `M57`, `M58`, `M59`, `M60` |
+| v1 | Playtest from any scene | `M61` |
+| v1 | Story package export and import | `M62`, `M63` |
+| v1 | Hosted deployment | `M64`, `M65`, `M66` |
+| v1 | Documentation and release | `M67` |
+
+## 3. Workflow
+
+Per `workflow-core`, `workflow-solo` and `workflow-agent-review-solo`:
+
+1. **Plan.** Take the next milestone from section 2 in numeric order. Draft a plan for it — how its "Delivers" will be built and tested, and the open decisions it settles — and present it. Work starts only after the maintainer approves the plan.
+2. **Branch.** All work happens on `feature/M<number>-<description>`. Never commit to the default branch.
+3. **Build with TDD.** A failing test before any production code. `dotnet test` after every change.
+4. **Hand off.** The implementer ends with a handoff summary: intent, tests added, deliberate rule deviations.
+5. **Review.** The `code-reviewer` agent, in a separate context, reads the branch's whole diff against the default branch and returns a findings report citing the rule each finding violates. It edits nothing.
+6. **Adjudicate.** The maintainer decides which findings are accepted. The implementer fixes them. Any further review covers only the fix commits, and the maintainer may waive it.
+7. **Merge.** Only on the maintainer's explicit approval: squash-merge into the default branch as one commit. There is no pull request.
+
+Conventions, settled by the maintainer on 2026-11-23 (`O13`):
+
+- Each phase is one minor version. `Version` in `Directory.Build.props` is `X.Y.0-preview.N` during a phase, with `N` starting at 1 in each phase and advancing once per merged milestone, so `M1` sets `0.1.0-preview.1`. The milestone that closes a phase drops the suffix and gets an annotated tag (`v0.3.0`). Phase 12 runs as `1.0.0-preview.N` and closes as `1.0.0`.
+- There are no patch versions before `1.0.0`. The `x` in a phase heading (`0.1.x`) names the version line and nothing more.
+- The tag that closes Phase 5, `v0.5.0`, is the MVP.
+- Milestones are worked in numeric order only (section 2).
+- From `M15` on, a UI milestone adds its design plan to `0002-visual-direction.md` before building. `M13` and `M14` come before that document exists and are built unstyled.
+- Screenshots for a handoff are shown to the maintainer in the session and are not committed. `M67` adds the ones the `README` needs.
+- The `README` is kept current milestone by milestone, as the maintainer decided on 2026-11-30. A milestone updates it, on its own branch, when it changes what a reader would do or see: a prerequisite, a command, a configuration value, or something a creator can now do. It describes only what is merged and carries a status line naming the version the repository is at. The reviewer checks it with the rest of the change. This is part of every milestone's scope without being listed in its "Delivers". `M30` proves the `README` on a clean machine, and `M67` adds the walkthrough.
+- `CLAUDE.md`'s current state is kept the same way, as the maintainer decided on 2026-11-30. Each milestone sets it, on its own branch, to name that milestone as the last one merged and the version it sets, so the squash commit carries the update and nothing is committed to the default branch for it. The reviewer checks it with the rest of the change. This too is part of every milestone's scope without being listed in its "Delivers".
+
+Standard loop:
+
+```
+dotnet build                          # zero warnings
+dotnet test                           # after every change; integration tests need Docker
+dotnet format --verify-no-changes     # enforced in CI
+```
+
+## 4. Risks
+
+These are the risks to delivery. The architecture lists the technical risks.
+
+| Risk | Likelihood | Mitigation |
+|---|---|---|
+| v1 is large: twelve phases, 67 milestones | High | Every milestone merges on its own and every phase ends in something usable; milestones are taken in numeric order; scope changes go through the maintainer |
+| The game-rules proposal changes after work has started | Medium | Rules approved in their own document (`M49`) before any rules milestone; `M1` to `M48` do not depend on them |
+
+## 5. Open decisions
+
+None of these is decided unless its row says it is settled. Each open one has a proposed default; ask the maintainer while planning the named milestone, before its plan is approved.
+
+| # | Question | Proposed default | Settle by |
+|---|---|---|---|
+| `O1` | The game rules of architecture section 6 | As proposed | `M49` |
+| `O2` | Canvas positions: one shared layout per story or one per creator; conflict policy | Shared, last writer wins, in a `ScenePlacement` aggregate | `M24` |
+| `O3` | Browser-level tests (Playwright) for JS interop and render-mode wiring, or accept as boundary | A small Playwright suite | `M32` |
+| `O4` | What a Viewer may do beyond reading: validate, preview, playtest, export a story package. Search, statistics, the graph exports, the image library list and the trashed scenes count as reading (decided on 2026-11-30) | Validate, preview and playtest; no package export | `M45` |
+| `O5` | Deployment artifact, how migrations are applied, where data-protection keys are kept, reverse proxy assumptions | A container image; migrations applied by an explicit step before start | `M64` |
+| `O6` | Account deletion and any password recovery without email | Settled on 2026-11-24: deletion by the creator is a post-v1 candidate; recovery is the administrator's reset in v1 (`M48`), and the MVP has none, which is a known limit | Settled |
+| `O7` | Automated batch playthroughs or rule-aware reachability analysis | Settled on 2026-11-24: not in v1; a post-v1 candidate (section 1.3) | Settled |
+| `O8` | Exact definitions of the statistics, notably "longest path" in a graph with cycles | Depth of the deepest scene from the start | `M39` |
+| `O9` | Image size limit and accepted formats | PNG, JPEG, WebP; limit from configuration | `M11` |
+| `O10` | Ids as plain `Guid` or one-member value objects | Plain `Guid`, per the overlay's test | `M3` |
+| `O11` | Concurrency token: an explicit version the root increments, or a PostgreSQL system column | Explicit version, since a child-row change must also count | `M8` |
+| `O12` | Whether to show who else has the story open | Settled on 2026-11-24: no, in the MVP and in v1 (section 1.4); a post-v1 candidate (section 1.3) | Settled |
+| `O13` | Versioning and tagging conventions of section 3 | Settled on 2026-11-23: as proposed, with the clarifications section 3 now carries | Settled |
+| `O14` | Default branch name; repository license | Ask | `M1` |
+| `O15` | Model and effort the `code-reviewer` agent is pinned to | Ask | `M2` |
+| `O16` | Who may export a story package, and who may import. Duplicating a story (`M41`) follows the answer for export, so a change here changes it too | Owner and Editor export; any signed-in creator imports | `M62` |
+| `O17` | How the canvas is tried over a real network while the MVP runs only on localhost | Settled on 2026-11-24: `M25` tries it on localhost with a simulated network delay; the measurement over a real network stays in `M66` | Settled |
+| `O18` | Whether the MVP's `Story` aggregate already holds members and the three roles | Settled on 2026-11-24: yes, as `D15` and `D16` describe. Managing members and the read-only editor wait for v1 (`M44`, `M45`) | Settled |
+| `O19` | Narrative text format | Settled on 2026-11-24 for the MVP: plain text in paragraphs, with no formatting marks. Still open: whether formatting is added later, which is decided when the package format is specified | `M62` |
+| `O20` | Whether the MVP ends with a closing milestone | Settled on 2026-11-23 with the milestone map: yes, `M30` | Settled |
+| `O21` | Whether a scene must have a title | Optional: a scene without one is shown by a text excerpt; a title that is given is non-blank and bounded in length | `M3` |
+| `O22` | What restoring a scene from the trash brings back, and how the trash treats a scene's chapter, image and placement | Its own content and outgoing transitions; links that other scenes had to it are not restored. The rest is settled in the plan | `M40` |
+| `O23` | How an account becomes an administrator | Settled on 2026-11-24: the first account registered on an empty server (`D12`) | Settled |
+| `O24` | What happens to the stories of a removed account | The stories it owns are deleted with it, after the administrator confirms; it is removed from the stories it only belongs to | `M48` |
+| `O25` | Whether there can be more than one administrator, and how an administrator who has lost their password gets back in | More than one is allowed and any of them can reset another's password; a sole administrator is recovered by an operator step on the server, described in the operator notes | `M48` |
+| `O26` | What removing a chapter does to the scenes in it | A chapter can be removed only when it is empty; the creator moves or deletes its scenes first | `M5` |
+| `O27` | Which graph library the adapter wraps (`D7`). It must provide what architecture section 5.6 lists | Ask. No library is named before `M7` is planned | `M7` |
+| `O28` | Which JavaScript test runner tests the JS module's pan and zoom functions, and where those tests live | Ask. One that needs nothing installed beyond the JavaScript runtime is preferred | `M25` |
+
+## 6. First actions
+
+1. **Read this document, the architecture and every imported rule module.** Then confirm the status of both documents with the maintainer: they are living drafts until the maintainer declares them settled, and no milestone starts before that.
+2. **Plan `M1`.** Settle `O14` with the maintainer as part of the plan, and present it for approval. `O13` is already settled (section 3).
+3. **Deliver `M1`**: the scaffolded repository, the synced rule set, `CLAUDE.md`, the first `README` and green CI. `CLAUDE.md` states what the project is, points to this document and to the architecture, gives the current state and the commands, carries the pasted `@import` lines, and lists the constraints an agent would not guess: strict TDD, never commit to the default branch, plans need approval, only the host references Infrastructure, integration tests need Docker.
+4. **Deliver `M2`**: the reviewer agent, settling `O15`.
+5. **Continue through section 2 in numeric order**, one milestone per branch, starting with `M3` (which settles `O10`). Each milestone updates `CLAUDE.md`'s current state on its own branch, before the merge (section 3).
