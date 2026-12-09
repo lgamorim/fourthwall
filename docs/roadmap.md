@@ -90,6 +90,7 @@ Every milestone is defined below. The rules for using them:
 - **Vertical units.** From Phase 3 on, a feature milestone delivers its commands, queries, read projections, components and tests together, so each one ends in something a creator can do. Every command on a story has its handler ask the `Story` whether the acting creator may do this, and its tests include a non-member and a Viewer being refused; every query's tests include a non-member getting nothing (architecture section 5.5). The administration use cases of `M52` and `M53` are the one exception: the host checks their caller. The maintainer decided on 2026-11-27 that this holds from the first command, not from `M48`.
 - **Whole-story operations.** A milestone that adds data to a story also extends, in the same change and with a test for each, every earlier operation that acts on a whole story: deleting it and deleting it for good, the trash and restoring from it, `DuplicateStory`, the structural snapshot with the statistics and graph exports built on it, search with its kind filter, and the package once it exists. This is part of that milestone's scope without being listed in its "Delivers". Foreign keys between aggregates do not cascade, so a delete that forgets the new data fails instead of leaving rows behind (architecture section 5.3).
 - **Claims to verify.** A "Verify in the plan" line lists what these documents assume about a framework, a tool or the browser without having checked it. The milestone's plan checks each claim against the documentation of the pinned version, or with a small experiment, and states what it found. A claim that turns out wrong is reported to the maintainer with what it changes, before the plan is approved. The lines were added on 2026-12-09, from the claims an independent review listed.
+- **"Done when" states an outcome.** It says what must be true, not which test proves it. Where the outcome spans a command and a query (a saved position survives a reload, a copy validates as its original does), an integration test that runs both use cases proves it, never the command's own test, which `design-cqrs` forbids from running a query. Decided on 2026-12-09.
 - **Phase close.** The last milestone of a phase also closes it (clean version, annotated tag), as section 3 states.
 
 The MVP is Phases 1 to 5 (`M1` to `M32`). v1 is Phases 6 to 12 (`M33` to `M72`). The maintainer approved this map on 2026-11-23, and added `M46` on 2026-11-24. The maintainer accepted the definitions of the ten milestones added since the first draft (`M32`, `M36`, `M37`, `M38`, `M42` with `M43`, `M44`, `M45`, `M46`, `M51` to `M53`, `M66`; two of the ten have since been split) on 2026-11-24. Chapters (`D23`) added `M20` and `M29` on 2026-11-24 and widened several other milestones; the maintainer accepted those definitions on 2026-11-30. The maintainer added `M39`, the image library, on 2026-11-27. On 2026-11-30 the maintainer decided that a chapter shows a number taken from its place in the order, which `M20` and `M31` display, that a chapter's title is optional, and that `M1` creates the host as a minimal app, which `M8` prepares for `dotnet ef` and `M14` turns into the Blazor Web App. On 2026-12-09 the maintainer took the decisions that an independent review of both documents asked for; each is recorded where it applies, with that date. One of them split four milestones that were too large for one review, which took the map from 67 milestones to 72 and renumbered every milestone after the first split: the database foundation became `M8` and `M9`, the editor page `M18` and `M19`, the trash `M42` and `M43`, and the server administrator `M51`, `M52` and `M53`. No scope was added or removed.
@@ -111,7 +112,7 @@ Depends on: nothing.
 
 Depends on: `M1`.
 
-- **Delivers:** `.claude/agents/code-reviewer.md`, adapted from claude-rules' `templates/reviewer-subagent.md`, with model and effort pinned. Nothing else.
+- **Delivers:** `.claude/agents/code-reviewer.md`, adapted from claude-rules' `.claude/rules/templates/reviewer-subagent.md`, with model and effort pinned. Nothing else.
 - **Settles:** `O15`.
 - **Done when:** the agent, invoked on a branch, returns a findings report in the form the overlay describes.
 - **Review:** this branch adds the definition that would review it. Ask the maintainer who reviews it.
@@ -121,7 +122,7 @@ Depends on: `M1`.
 Depends on: `M1`.
 
 - **Delivers:** the `Scene` root and its `Choice` entity; the kinds Choice, Linear and Ending; the value objects `ChoiceLabel`, `EndingOutcome` and `ImageReference`; the id of the chapter the scene belongs to; the operations set title (`O21`), set text, move to another chapter, change kind (discarding the transitions the new kind cannot carry), add, relabel, retarget, move and remove a choice, set and clear the follow-up, attach and clear the image reference; one domain exception per invariant; `Fourthwall.Domain.UnitTests`.
-- **Settles:** `O10`, `O21`.
+- **Settles:** `O10`, `O21`, `O41`.
 - **Done when:** every shape invariant has a test for state it allows and a test asserting its exception by type.
 - **Verify in the plan:** that the shape chosen for `EndingOutcome` is one `M10` can store: a single type with a member that is never null, saying which outcome it is. `M10` gives the reason.
 
@@ -129,7 +130,7 @@ Depends on: `M1`.
 
 Depends on: `M1`.
 
-- **Delivers:** the `Story` root with `StoryTitle`; the `Chapter` entity with an optional `ChapterTitle`, non-blank and bounded in length when given, a story being created with one untitled chapter and never left with none; add, reorder and remove a chapter, and set or clear its title; the `StoryMember` entity and the roles Owner, Editor and Viewer; create (the creator becomes Owner), rename, add a member, change a role, remove a member, transfer ownership; the exactly-one-Owner invariant; the start scene id; the role checks commands will ask (may this creator edit, may this creator manage members), each refusing with its own domain exception.
+- **Delivers:** the `Story` root with `StoryTitle`; the `Chapter` entity with an optional `ChapterTitle`, non-blank and bounded in length when given, a story being created with one untitled chapter and never left with none; add, reorder and remove a chapter, and set or clear its title; the `StoryMember` entity and the roles Owner, Editor and Viewer; create (the creator becomes Owner), rename, add a member, change a role, remove a member, transfer ownership, after which the former Owner is an Editor (decided on 2026-12-09); the exactly-one-Owner invariant; the start scene id; the role checks commands will ask (may this creator edit, may this creator manage members), each refusing with its own domain exception. The maintainer reads `design-domain-model` as making such a refusal a domain exception, since membership and roles are the `Story`'s own state; a rule file in `.claude/rules/project/` records the reading (decided on 2026-12-09).
 - **Done when:** every invariant and every role check has allowing and refusing tests.
 
 #### M5 — Rules across aggregates
@@ -144,7 +145,7 @@ Depends on: `M3`, `M4`.
 
 Depends on: `M3`.
 
-- **Delivers:** in Application: the structural snapshot records, chapters included; the graph-analyzer interface, designed after the chosen library's documentation has been read (architecture section 5.6); validation rules 1 to 5 and 9; the typed report (rule, severity, message, and scene, choice and chapter ids); the `ValidateStory` query handler over a snapshot read interface and the analyzer, taking the acting creator's id and passing it to the read interface (architecture section 5.5); `Fourthwall.Application.UnitTests`.
+- **Delivers:** in Application: the structural snapshot records, chapters included; the graph-analyzer interface, designed after the chosen library's documentation has been read (architecture section 5.6); validation rules 1 to 5 and 9; the typed report (rule, severity, message, and scene, choice and chapter ids); the `ValidateStory` query handler over a snapshot read interface and the analyzer, taking the acting creator's id and passing it to the read interface (architecture section 5.5); the start of `AddFourthwallApplication`, which registers that handler; `Fourthwall.Application.UnitTests`. It also records, in `.claude/rules/project/`, the convention section 3 assigns to this milestone.
 - **Settles:** `O27`. The library is chosen here because the analyzer interface is designed here; `M7` builds the adapter over it (decided on 2026-12-09).
 - **Done when:** each rule has tests for a snapshot that passes it and one that breaks it, including the skipped-rule cases (no start scene, no ending) and the read interface returning nothing, using test doubles for the read interface and the analyzer. The analyzer's double gives the answers each test states, so these tests prove how a rule turns the analyzer's answers into a report and not that the answers are right; `M7` proves that.
 
@@ -164,7 +165,7 @@ Depends on: `M6`.
 
 Depends on: `M4`, `M7`.
 
-- **Delivers:** `compose.yaml` for local PostgreSQL; the area's `DbContext`, registered through `IDbContextFactory<T>`; in the host, what `dotnet ef` needs to use it as the startup project (the design-time package reference and the call that registers Infrastructure), checked against the pinned version's documentation in the plan; the mapping and first migration for `stories`, `chapters` and `story_members`; the Story write interface (add, load, save, delete) and its implementation; the Testcontainers fixture and `Fourthwall.Infrastructure.IntegrationTests`. The pattern for mapping value objects and private state is settled here and reused by every later mapping. So is how the write interfaces of one use case share a context and a transaction, which `M10` first uses for several aggregates. The registration reads the connection string from configuration, which user-secrets or the environment supply.
+- **Delivers:** `compose.yaml` for local PostgreSQL; the area's `DbContext`, registered through `IDbContextFactory<T>`; in the host, what `dotnet ef` needs to use it as the startup project (the design-time package reference and the calls to the two registration methods), checked against the pinned version's documentation in the plan; the mapping and first migration for `stories`, `chapters` and `story_members`; the Story write interface (add, load, save, delete) and its implementation; the Testcontainers fixture and `Fourthwall.Infrastructure.IntegrationTests`. The pattern for mapping value objects and private state is settled here and reused by every later mapping. How the write interfaces of one use case share a context and a transaction is decided in this milestone's plan; `M10` builds it, for the first use case that saves several aggregates. The registration reads the connection string from configuration, which user-secrets or the environment supply.
 - **Done when:** the migration applies to an empty database, and a story with chapters and members round-trips.
 - **Verify in the plan:** that `dotnet ef` finds and builds an `internal` context that is registered only through `IDbContextFactory<T>`, with the minimal host as the startup project.
 
@@ -172,7 +173,7 @@ Depends on: `M4`, `M7`.
 
 Depends on: `M8`.
 
-- **Delivers:** the version of the `Story` aggregate, in the form `O11` decides, with whatever migration it needs; the concurrency check in the Story write interface; the Application-declared conflict exception of architecture section 5.5, which the write-interface implementation throws in place of EF Core's concurrency error, with the convention recorded in `.claude/rules/project/`; what each failure `O29` names becomes, recorded with that convention. Every later write interface repeats this check.
+- **Delivers:** the version of the `Story` aggregate, in the form `O11` decides, with whatever migration it needs; the concurrency check in the Story write interface; the Application-declared conflict exception of architecture section 5.5, which the write-interface implementation throws in place of EF Core's concurrency error, with the convention recorded in `.claude/rules/project/`; what each failure `O29` names becomes, recorded with that convention. The write interface of each later aggregate that carries a version repeats this check.
 - **Settles:** `O11`, `O29`.
 - **Done when:** of two saves made from the same loaded version, the second fails with the conflict exception and changes nothing.
 - **Verify in the plan:** that an explicit version on the root makes the concurrency check fire when a save changed only child rows (a chapter, a member).
@@ -181,22 +182,22 @@ Depends on: `M8`.
 
 Depends on: `M3`, `M5`, `M8`, `M9`.
 
-- **Delivers:** the `scenes` and `transitions` tables with foreign keys, each scene's chapter among them, and the check constraints that repeat those of the Domain's shape invariants a constraint on one row can express (an Ending has an outcome, a label is not blank), an invariant that spans `scenes` and `transitions` staying with the Domain unless the plan finds a composite key that carries it; the Scene write interface (add, load one, load several by id, load the scenes that have a transition to a given scene, save, delete) and its implementation, with the version and concurrency check of `M9`; a way to save several aggregates in one transaction, used by scene deletion.
+- **Delivers:** the `scenes` and `transitions` tables with foreign keys, each scene's chapter among them; the foreign key from a story's start scene to `scenes`, which `M8` could not add before that table existed; the check constraints that repeat those of the Domain's shape invariants a constraint on one row can express (an Ending has an outcome, a label is not blank), an invariant that spans `scenes` and `transitions` staying with the Domain unless the plan finds a composite key that carries it; the Scene write interface (add, load one, load several by id, load the scenes that have a transition to a given scene, save, delete) and its implementation, with the version and concurrency check of `M9`; a way to save several aggregates in one transaction, used by scene deletion. It also records, in `.claude/rules/project/`, the convention section 3 assigns to this milestone.
 - **Done when:** a scene of every kind round-trips with its choices in order; stories with cycles save and load; conflicting saves of one scene are detected while saves of two different scenes both succeed; a transition to a missing scene, and a row that breaks a repeated invariant, are rejected by the database; deleting a scene that others link to commits atomically.
-- **Verify in the plan:** how a scene's choices come back in their order, since EF Core promises none for a child collection; in what order scenes that refer to each other are inserted when they are saved by more than one `SaveChanges`, and whether that needs deferrable constraints; and that `EndingOutcome`, which a scene that is not an Ending does not have, maps as an optional complex type. The last was checked on 2026-12-09 against the EF Core documentation: version 10 supports an optional complex type, on condition that the type has a property that is never null, which the outcome's kind is. Still to verify: that a `sealed record` with one constructor and an enum member maps so with no further configuration.
+- **Verify in the plan:** how a scene's choices come back in their order, since EF Core promises none for a child collection; in what order scenes that refer to each other are inserted when they are saved by more than one `SaveChanges`, and whether that needs deferrable constraints; and that `EndingOutcome`, which a scene that is not an Ending does not have, maps as an optional complex type. The last was checked on 2026-12-09 against the EF Core documentation: version 10 supports an optional complex type, on condition that the type has a property that is never null, which the outcome's kind is. Still to verify: that a `sealed record` with one constructor and an enum member maps so, with the explicit `Property` call for each member that `design-domain-model` prescribes.
 
 #### M11 — Structural snapshot reader
 
 Depends on: `M6`, `M7`, `M10`.
 
-- **Delivers:** the implementation of the snapshot read interface, projecting straight into the snapshot records and returning nothing to a creator who is not a member of the story; `AddFourthwallApplication`; `ValidateStory` running end to end.
+- **Delivers:** the implementation of the snapshot read interface, projecting straight into the snapshot records and returning nothing to a creator who is not a member of the story; `ValidateStory` running end to end, through the two registration methods.
 - **Done when:** each corpus story, saved to the database, produces the same report it produces in memory, and a creator who is not a member gets none.
 
 #### M12 — Image store
 
 Depends on: `M7`, `M8`.
 
-- **Delivers:** the Application image-store write interface and read interface; the one file-system implementation of both (hash-named files, streamed ingest, atomic publish, deduplication, lookups contained in the configured root); configuration for the root folder, the size limit and the accepted formats.
+- **Delivers:** the Application image-store write interface and read interface; the one file-system implementation of both (hash-named files, streamed ingest, atomic publish, deduplication, lookups contained in the configured root); configuration for the root folder, the size limit and the accepted formats. It also records, in `.claude/rules/project/`, the convention section 3 assigns to this milestone.
 - **Settles:** `O9`.
 - **Done when:** on a temporary folder, identical content yields one file; a path that escapes the root is refused; an oversized or unsupported upload is refused; a cancelled ingest leaves no file behind.
 
@@ -223,7 +224,7 @@ Depends on: `M11`.
 
 Depends on: `M14`.
 
-- **Delivers:** in the host: the Identity user type with a `Guid` key; the accounts `DbContext` in its own schema with its own migrations history, its migrations in a folder of the host that `.editorconfig` marks `generated_code = true`; register, sign-in, sign-out and change-password pages as static SSR; registration open only while the server has no account, with that first account made the administrator (`D12`), and two first registrations made at once handled as the plan decides (architecture section 8); lockout after repeated failures; pages that require sign-in by default; `Fourthwall.Web.IntegrationTests` over real PostgreSQL. Two readings of imported rules are recorded in `.claude/rules/project/` (architecture section 5.8): the one migrations folder of `persistence-efcore` is one for each context, and the ban of `frontend-blazor` on an injected scoped `DbContext` does not reach Identity's stores on static pages, where a scope lasts one request.
+- **Delivers:** in the host: the Identity user type with a `Guid` key; the accounts `DbContext` in its own schema with its own migrations history, its migrations in a folder of the host that `.editorconfig` marks `generated_code = true`; register, sign-in, sign-out and change-password pages as static SSR; registration open only while the server has no account, with that first account made the administrator (`D12`), and two first registrations made at once handled as the plan decides (architecture section 8); lockout after repeated failures; pages that require sign-in by default; `Fourthwall.Web.IntegrationTests` over real PostgreSQL. Two readings of imported rules are recorded in `.claude/rules/project/` (architecture section 5.8): the one migrations folder of `persistence-efcore` is one for each context, and the ban of `frontend-blazor` on an injected scoped `DbContext` does not reach Identity's stores on static pages, where a scope lasts one request. It also records, in `.claude/rules/project/`, the convention section 3 assigns to this milestone.
 - **Done when:** integration tests cover the first registration and its account being the administrator, a second registration being refused, sign in, sign out, change password, lockout, and an anonymous request being sent to sign-in.
 - **Verify in the plan:** how Identity's stores, which need a scoped context, coexist with a context registered through a factory; that lockout applies only when the sign-in call asks for it; that two contexts in one database each keep their own schema and migrations history table; what the fallback authorization policy does to static assets, the framework script and the circuit's hub; and what a circuit already open does after its creator signs out.
 
@@ -238,8 +239,8 @@ Depends on: `M15`.
 
 Depends on: `M10`, `M13`, `M15`.
 
-- **Delivers:** `CreateStory` (the creator becomes Owner and the story gets its first chapter), `RenameStory`, `DeleteStory` (with its scenes and image records, deleted by set through each write interface in one transaction, as architecture section 5.3 describes), `ListStories` (the stories the creator is a member of, with their role); the library page, interactive; recently opened stories, with where they are remembered decided in the plan.
-- **Settles:** `O37`.
+- **Delivers:** `CreateStory` (the creator becomes Owner and the story gets its first chapter), `RenameStory`, `DeleteStory` (with its scenes and image records, deleted by set through each write interface in one transaction, as architecture section 5.3 describes, with the reading of `design-domain-model` that allows it recorded in `.claude/rules/project/`), `ListStories` (the stories the creator is a member of, with their role); the library page, interactive; what `O3` decides, recorded in `.claude/rules/project/`: which of the things bUnit cannot cover are accepted as a boundary, and until when. It also records, in `.claude/rules/project/`, the two conventions section 3 assigns to this milestone.
+- **Settles:** `O3`, `O33`, `O37`.
 - **Done when:** a creator sees only stories they belong to; a non-member's rename or delete is refused inside Application, as are a Viewer's rename and an Editor's delete (architecture section 5.8); the library works in the browser.
 - **Verify in the plan:** that a scoped service lasts one request during prerender and one circuit afterwards, which decides what `O37` can allow.
 
@@ -247,9 +248,8 @@ Depends on: `M10`, `M13`, `M15`.
 
 Depends on: `M17`.
 
-- **Delivers:** the editor page for one story, interactive; the per-circuit editor session, the one place that runs a command and then the queries for what it changed, and that runs the several queries the page needs when it opens, a deviation recorded in `.claude/rules/project/` (architecture section 5.7); the dock with the scene list and the selected scene's form; `AddScene` (into a chapter), `SetSceneTitle`, `EditSceneText`; the queries for the scene list and one scene's detail; every edit that `O33` gives a version carrying the one it was based on; a conflict translated into a reload prompt; autosave on each committed edit.
-- **Settles:** `O33`.
-- **Done when:** scenes can be added, titled and edited in the browser; a non-member gets not-found; a stale edit shows the reload prompt instead of overwriting.
+- **Delivers:** the editor page for one story, interactive; the per-circuit editor session, the one place that runs a command and then the queries for what it changed, and that runs the several queries the page needs when it opens, a deviation recorded in `.claude/rules/project/` (architecture section 5.7); the dock with the scene list and the selected scene's form; `AddScene` (into a chapter), `SetSceneTitle`, `EditSceneText`; the queries for the scene list and one scene's detail; every edit that `O33` gives a version carrying the one it was based on; a conflict translated into a reload prompt; autosave on each committed edit. A story is recorded as opened when its editor page loads, and the library lists the recently opened stories, with where they are remembered decided in the plan. The list moved here from `M17` on 2026-12-09, since this is the first page that opens a story.
+- **Done when:** scenes can be added, titled and edited in the browser; a non-member gets not-found; a stale edit shows the reload prompt instead of overwriting; and a story that was just opened is listed among the recent ones.
 
 #### M19 — Scene kind, deletion and the start scene
 
@@ -276,13 +276,13 @@ Depends on: `M18`, `M19`, `M20`.
 
 Depends on: `M13`, `M18`.
 
-- **Delivers:** `AttachSceneImage`, `ClearSceneImage`, `OpenSceneImage`; the authorized endpoint that serves an image only to members of its story and tells the browser it may keep its own copy, with the address and the caching headers settled in the plan (architecture section 5.6), the address naming the story and the image and not the scene, so that the image library can later show an image no scene uses; the upload control with server-side size and format checks; the image preview in the dock.
+- **Delivers:** `AttachSceneImage`, `ClearSceneImage`, `OpenSceneImage`; the authorized endpoint that serves an image only to members of its story and tells the browser it may keep its own copy, with the address and the caching headers settled in the plan (architecture section 5.6), the address naming the story and the image and not the scene, so that the image library can later show an image no scene uses; the upload control with server-side size and format checks; the image preview in the dock; a sentence in the `README` saying that an image is stored and served as it was uploaded, with any metadata inside it (the metadata risk in architecture section 8).
 - **Done when:** an image can be attached, previewed, replaced and cleared; a non-member's request for the image is refused; an invalid upload is refused with a message.
 - **Verify in the plan:** that `InputFile` on Interactive Server streams the file over the circuit and has a small default size limit, which the upload control must replace with the configured one (`O9`); and which `Cache-Control` value lets a browser keep an image that an endpoint requiring sign-in serves at an address naming its content hash.
 
 #### M23 — Validation panel
 
-Depends on: `M13`, `M18`.
+Depends on: `M13`, `M18`, `M20`.
 
 - **Delivers:** the dock's validation panel: run `ValidateStory` on demand, list errors and warnings by severity, and select the scene or chapter at fault from a problem.
 - **Done when:** every violation of rules 1 to 6 and 9 in a story appears in the panel, and picking a problem selects its scene or chapter.
@@ -312,14 +312,13 @@ Depends on: `M16`, `M22`, `M24`.
 Depends on: `M24`.
 
 - **Delivers:** the `ScenePlacement` aggregate, its table and write interface; `PlaceScene`; saved positions returned by `GetStoryMap`, with auto-layout filling in only the scenes that have none; deleting a scene or a story removing its placements.
-- **Settles:** `O2`.
 - **Done when:** a saved position survives a reload and survives edits to its scene, and deleting a scene or a story removes its placements.
 
 #### M27 — Pan, zoom and node drag
 
 Depends on: `M25`, `M26`.
 
-- **Delivers:** the viewport class (pan, zoom about a point, fit, centre on a scene), hit-testing and the gesture state machine, all plain C#; the JS module (pointer capture, non-passive wheel, resize observation), which applies pan and zoom to the map in the browser and reports the viewport when the gesture ends, and which coalesces drag events to one call per animation frame with latest-wins backpressure; toolbar view controls; a drag saved through `PlaceScene` on release; the module's pan and zoom arithmetic as pure functions with JavaScript unit tests written first, and one file of cases read by both the C# tests and the JavaScript tests (architecture section 5.7); the JavaScript test runner added to CI and to the `README`'s prerequisites, with where those tests live settled in the plan.
+- **Delivers:** the viewport class (pan, zoom about a point, fit, centre on a scene), hit-testing and the gesture state machine, all plain C#; the JS module (pointer capture, non-passive wheel, resize observation), which applies pan and zoom to the map in the browser and reports the viewport when the gesture ends, and which coalesces drag events to one call per animation frame with latest-wins backpressure; toolbar view controls; a drag saved through `PlaceScene` on release; the module's pan and zoom arithmetic as pure functions with JavaScript unit tests written first, and one file of cases that feeds both the JavaScript tests and the C# tests, which embed it at build time and read no file when they run (architecture section 5.7); the JavaScript test runner added to CI and to the `README`'s prerequisites, with where those tests live settled in the plan.
 - **Settles:** `O28`.
 - **Done when:** the viewport and gesture classes are unit-tested without a browser; the module's pan and zoom functions pass the same cases as the viewport class, in CI; the map pans, zooms and drags in the browser; and the maintainer has tried the interaction on localhost with a network delay added at the operating-system level, which the implementer sets up, at several round-trip values (50, 100 and 200 ms are placeholders, confirmed in the plan). Pan and zoom must stay smooth at every value, in the maintainer's judgement. The result for node drag at each value is reported to the maintainer, who decides whether drag also needs a browser-side preview.
 - **Verify in the plan:** that a non-passive wheel listener and pointer capture behave as architecture section 5.7 assumes in the browsers the project supports; and how a network delay is added to loopback traffic on the machine used, which differs between operating systems.
@@ -371,7 +370,7 @@ Depends on: `M31`.
 
 #### M33 — Canvas keyboard access
 
-Depends on: `M28`.
+Depends on: `M28`, `M29`.
 
 - **Delivers:** keyboard equivalents for every canvas action: moving between scenes, selecting, moving a scene, adding a scene, starting and completing a link, panning and zooming; visible focus.
 - **Done when:** a story can be authored on the canvas without a pointer.
@@ -380,9 +379,8 @@ Depends on: `M28`.
 
 Depends on: `M28`.
 
-- **Delivers:** per `O3`, either a small browser test suite covering what bUnit cannot (JS interop, prerender handoff, render-mode wiring, one pan, one zoom, one drag and one drawn link), or a written statement in `.claude/rules/project/` that these are accepted as an untested boundary.
-- **Settles:** `O3`.
-- **Done when:** the suite runs in CI, or the statement is approved by the maintainer.
+- **Delivers:** per `O3`, which `M17` settled: either a small browser test suite covering what bUnit cannot (JS interop, prerender handoff, render-mode wiring, one pan, one zoom, one drag and one drawn link), or, if the boundary was accepted for good, the statement `M17` recorded in `.claude/rules/project/` brought up to date with what the canvas added since.
+- **Done when:** the suite runs in CI, or the maintainer approves the updated statement.
 
 #### M35 — Live validation
 
@@ -400,7 +398,7 @@ Depends on: `M27`.
 
 #### M37 — Scene search and filter
 
-Depends on: `M18`.
+Depends on: `M18`, `M20`, `M27`, `M29`.
 
 - **Delivers:** a search box over the dock's scene list that matches scene titles and narrative text; a filter by scene kind; the query behind them; picking a result opens the scene's chapter, selects the scene in the dock and centres it on the canvas.
 - **Done when:** a scene is found by a word from its title or from its text in a story of several hundred scenes, and the query returns nothing to a creator who does not belong to the story.
@@ -421,7 +419,7 @@ Depends on: `M22`, `M23`.
 
 #### M40 — Graph exports
 
-Depends on: `M18`.
+Depends on: `M7`, `M18`.
 
 - **Delivers:** `ExportStoryGraph` in DOT and in Mermaid, through the graph adapter; a download control.
 - **Done when:** the exports of the corpus stories match expected text, and both formats download from the editor.
@@ -444,7 +442,7 @@ Depends on: `M19`.
 
 - **Delivers:** deleting a scene moves it to the story's trash instead of destroying it; a trash view listing the story's deleted scenes and when each was deleted; restoring a scene; deleting a scene for good, which is the only way its rows are removed. An Editor restores a scene or deletes it for good (architecture section 5.8).
 - **Settles:** `O22`.
-- **Done when:** a deleted scene is restored with its title, text, image and outgoing transitions; no trashed scene appears wherever a story is read: on the map, in the scene list and the target picker, in search, statistics and the graph exports, in validation, in preview, and among the scenes the image library says use an image; and deleting a scene for good leaves nothing behind.
+- **Done when:** a deleted scene is restored with its title, text and outgoing transitions, and with its image as `O22` decides; no trashed scene appears wherever a story is read: on the map, in the scene list and the target picker, in search, statistics and the graph exports, in validation and in preview, while the image library counts it or not as `O22` decides; and deleting a scene for good leaves nothing behind.
 
 #### M43 — Trash for stories
 
@@ -458,8 +456,8 @@ Depends on: `M17`, `M42`.
 Depends on: `M17`.
 
 - **Delivers:** `DuplicateStory`, allowed to the roles `O16` gives export: a new story owned by the acting creator, with fresh ids and copies of every chapter, scene, transition, placement and image record; a control in the library. A later milestone that adds data to a story (the rulebook, encounters) extends the copy.
-- **Settles:** the export half of `O16`.
-- **Done when:** the copy produces the same validation report as the original, changing either never changes the other, and neither a non-member nor a Viewer can duplicate it.
+- **Settles:** the part of `O16` that is still open.
+- **Done when:** the copy produces the same validation report as the original, changing either never changes the other, only the roles `O16` allows can duplicate it, and a non-member never can.
 
 ### Phase 8 — Collaboration and Administration (`0.8.x`)
 
@@ -481,7 +479,7 @@ Depends on: `M15`, `M45`.
 
 #### M47 — Member management
 
-Depends on: `M17`, `M45`.
+Depends on: `M17`, `M45`, `M46`.
 
 - **Delivers:** the host's accounts lookup service (an account id by email, display names for a set of ids), which uses short-lived contexts and is the only way an interactive component reaches account data (architecture section 5.8); `AddStoryMember` (the host finds the creator by email and passes the id), `ChangeMemberRole`, `RemoveStoryMember`, `TransferOwnership`, `ListStoryMembers`; the members view; shared stories listed in each member's library with their role.
 - **Done when:** only the Owner can manage members; the story always has exactly one Owner; adding an address that no account uses says so plainly and points the Owner to the administrator's invitations. A signed-in creator can therefore learn whether an address has an account on this server, which the maintainer accepted on 2026-11-27.
@@ -498,7 +496,7 @@ Depends on: `M47`.
 
 Depends on: `M35`, `M41`.
 
-- **Delivers:** the in-process broadcaster; the one host helper that runs a command and then tells it, which every host call site that runs a command uses from here on: the editor session of `M18`, the library page and, once it runs a command on a story, the administration area (architecture section 5.7; decided on 2026-12-09); the editor session extended to listen to the broadcaster; the library, canvas, dock, validation and statistics refreshing when another creator saves.
+- **Delivers:** the in-process broadcaster; the one host helper that runs a command and then tells it, which every host call site that runs a command uses from here on: the editor session of `M18`, the library page and, once it runs a command on a story, the administration area (architecture section 5.7; decided on 2026-12-09); the editor session extended to listen to the broadcaster; the library, canvas, dock, validation and statistics refreshing when another creator saves. It also records, in `.claude/rules/project/`, the convention section 3 assigns to this milestone.
 - **Settles:** `O38`.
 - **Done when:** a host integration test with two sessions shows one seeing the other's change, whether it was made in the editor or from the library page, and a circuit that closes leaves no subscription behind.
 - **Verify in the plan:** how a host integration test holds two sessions, since there is no in-process client for a circuit: the test either drives the session objects directly or needs a browser.
@@ -522,7 +520,7 @@ Depends on: `M46`.
 
 Depends on: `M47`, `M49`, `M51`.
 
-- **Delivers:** the administration use case `RemoveCreator`, which takes no acting creator and is called only from the administration area (architecture section 5.5), through the helper of `M49` that tells the broadcaster; on the accounts page, removing an account (`O24`), which is refused for the administrator's own account (decided on 2026-12-09), with what a circuit the removed account still has open may do settled in the plan.
+- **Delivers:** the administration use case `RemoveCreator`, which takes no acting creator and is called only from the administration area (architecture section 5.5), through the helper of `M49` that tells the broadcaster; on the accounts page, removing an account (`O24`), which is refused for the administrator's own account (decided on 2026-12-09), with what a circuit the removed account still has open may do settled in the plan. It also records, in `.claude/rules/project/`, the convention section 3 assigns to this milestone.
 - **Settles:** `O24`.
 - **Done when:** integration tests prove a creator who is not an administrator is refused at the form post that removes an account; removing the administrator's own account is refused; a removed account's open circuit can run no further command; and removing an account does what `O24` decides.
 - **Verify in the plan:** whether a circuit stays authenticated after its account is removed, until something checks again.
@@ -532,6 +530,7 @@ Depends on: `M47`, `M49`, `M51`.
 Depends on: `M22`, `M44`, `M51`.
 
 - **Delivers:** the administration use case `ListStorageByOwner`, which takes no acting creator and is called only from the administration area (architecture section 5.5); the accounts page showing the storage each account's images use; a storage quota, which is one limit for every account, read from configuration and counted over every image record of the stories an account owns; it is enforced by the handler that accepts an upload and by `DuplicateStory`, which `M44` built before the quota existed (decided on 2026-12-09).
+- **Settles:** `O42`.
 - **Done when:** the accounts page shows the storage each account uses, and an upload or a duplication over the quota is refused with a message.
 
 ### Phase 9 — Game Rules: State, Conditions and Dice (`0.9.x`)
@@ -542,7 +541,7 @@ Depends on: `M22`, `M44`, `M51`.
 
 Depends on: nothing. It is written in its numeric place, after `M53`, and must be approved before `M55` starts.
 
-- **Delivers:** `docs/design/0003-game-rules.md`, written from architecture section 6 and the maintainer's decisions on it. No code.
+- **Delivers:** `docs/design/0003-game-rules.md`, written from architecture section 6 and the maintainer's decisions on it. No code. The document also closes what the second independent review, of 2026-12-09, found undefined in the rules milestones: which milestone delivers the part of validation rule 7 that covers encounters, since `M60` extends only rule 3; how an enemy's image (architecture section 6.5) relates to rule 6, the image library, alt text and the storage quota; what the "death effect" of rule 8 is, since section 6.3 defines none; how the health stat is designated; what deleting a scene, or moving it to the trash, does to a check, a table or an encounter that targets it; whether the engine of `M62` tracks the deck and applies card effects, since the state panel gains the deck only in `M65`; that `M62` extends `PlayableStory` and `GetPlayableStory` with the rulebook, conditions and effects, as `M58` and `M60` say for theirs; and a test of the default death ending that `M57` delivers. Where an answer changes a milestone, the change that records the approval makes it.
 - **Settles:** `O1`, `O34`.
 - **Done when:** the maintainer approves the document. No later milestone of Phases 9 to 11 starts before that.
 
@@ -614,7 +613,7 @@ Depends on: `M31`, `M56`, `M57`.
 
 Depends on: `M62`.
 
-- **Delivers:** the playtest surface: play with rules on, locked choices shown as locked, hidden choices left out, a state panel (stats, inventory, flags), a log of every effect, restart, and replay from a seed. Until `M64` and `M65` resolve them, a playtest offers a check, a table or an encounter as a pick among its outcomes, as preview does.
+- **Delivers:** the playtest surface: play with rules on, locked choices shown as locked, hidden choices left out, a state panel (stats, inventory, flags), a log of every effect, restart, and replay from a seed. Until `M64` and `M65` resolve them, a playtest offers a check, a table or an encounter as a pick among its outcomes, as preview does. The surface is open to a Viewer only if `O4` allowed playtesting.
 - **Done when:** a story with conditions and effects can be played to an ending in the browser, and a replay from the logged seed repeats it.
 
 #### M64 — Dice checks and random tables in play
@@ -647,19 +646,19 @@ Depends on: `M63`.
 Depends on: `M61`.
 
 - **Delivers:** `docs/design/0004-story-package-format.md`; `ExportStoryPackage`, writing the manifest (story, chapters, scenes, transitions, rulebook, encounters, and positions under the `editor` section) and the referenced images into a zip; a download control.
-- **Settles:** the import half of `O16` (`M44` settled the export half), and the part of `O19` that is still open.
+- **Settles:** the part of `O19` that is still open.
 - **Done when:** the manifest of an exported corpus story matches its specification, and only the roles `O16` allows can export.
 
 #### M68 — Package import
 
-Depends on: `M67`.
+Depends on: `M53`, `M67`.
 
 - **Delivers:** `ImportStoryPackage`: the manifest and every image validated before anything is written, fresh ids for everything, one transaction, the importer as Owner; the storage quota of `M53` checked before anything is written (decided on 2026-12-09); an upload control.
 - **Done when:** export followed by import yields a story that validates and plays identically; importing the same package twice yields two independent stories; a malformed or oversized package, or one that would take the importer over the storage quota, is refused and leaves nothing behind.
 
 #### M69 — Deployment
 
-Depends on: `M15`.
+Depends on: `M12`, `M13`, `M15`.
 
 - **Delivers:** how the server is built, configured, migrated and run, as `O5` decides; a health endpoint; a cleanup step the operator runs, which removes the image files that no story holds and is built against its race with an upload in flight (architecture section 8); the step by which the operator lets the administrator back in after a lost password, as `O25` decides; operator notes covering configuration, registering the first account before the server's address is shared, the image folder, backing up the database and the image folder so that they agree, upgrades and that recovery. Architecture section 8 gives the reasons for the two additions to the notes.
 - **Settles:** `O5`, and the part of `O25` that is still open.
@@ -667,7 +666,7 @@ Depends on: `M15`.
 
 #### M70 — Security pass
 
-Depends on: `M65`, `M68`.
+Depends on: `M65`, `M66`, `M68`, `M69`.
 
 - **Delivers:** a review, with fixes and tests, of authorization on every use case and endpoint, upload validation, path containment, antiforgery, transport security and sign-in lockout.
 - **Done when:** every command and query on a story, and every endpoint, has a test proving that a non-member is refused and, where a role is required, a member without it; the use cases that act on no existing story (`CreateStory`, `ImportStoryPackage`, `ListStories`) are proved to need a signed-in creator; and the administration use cases are called from the administration area only.
@@ -699,7 +698,7 @@ Every feature is traceable to the milestones that deliver it:
 | MVP | Stale edits refused | `M9`, `M10`, `M18` |
 | MVP | Image attach with content-hashed files; image integrity validation | `M12`, `M13`, `M22` |
 | MVP | Accounts: the first account, sign-in, change password | `M15` |
-| MVP | Story library with recent stories | `M17` |
+| MVP | Story library with recent stories | `M17`, `M18` |
 | MVP | Form-based editing of scenes, transitions and images | `M18`, `M19`, `M21`, `M22` |
 | MVP | On-demand validation panel with navigation | `M23` |
 | MVP | Canvas: nodes, links, auto-layout | `M24`, `M25` |
@@ -737,10 +736,10 @@ Every feature is traceable to the milestones that deliver it:
 
 Per `workflow-core`, `workflow-solo` and `workflow-agent-review-solo`:
 
-1. **Plan.** Take the next milestone from section 2 in numeric order. Draft a plan for it — how its "Delivers" will be built and tested, and the open decisions it settles — and present it. Work starts only after the maintainer approves the plan.
+1. **Plan.** Take the next milestone from section 2 in numeric order. Draft a plan for it — how its "Delivers" will be built and tested, and the open decisions it settles — and present it. Work starts only after the maintainer approves the plan. This step is the project's own convention: none of the three modules asks for a plan.
 2. **Branch.** All work happens on `feature/M<number>-<description>`. Never commit to the default branch.
 3. **Build with TDD.** A failing test before any production code. `dotnet test` after every change.
-4. **Hand off.** The implementer ends with a handoff summary: intent, tests added, deliberate rule deviations.
+4. **Hand off.** The implementer ends with a handoff summary: intent, tests added, deliberate rule deviations. It restates each recorded deviation the change relies on, with the rule file that records it.
 5. **Review.** The `code-reviewer` agent, in a separate context, reads the branch's whole diff against the default branch and returns a findings report citing the rule each finding violates. It edits nothing.
 6. **Adjudicate.** The maintainer decides which findings are accepted. The implementer fixes them. Any further review covers only the fix commits, and the maintainer may waive it.
 7. **Merge.** Only on the maintainer's explicit approval: squash-merge into the default branch as one commit. There is no pull request.
@@ -755,7 +754,8 @@ Conventions, settled by the maintainer on 2026-11-23 (`O13`):
 - Screenshots for a handoff are shown to the maintainer in the session and are not committed. `M72` adds the ones the `README` needs.
 - The `README` is kept current milestone by milestone, as the maintainer decided on 2026-11-30. A milestone updates it, on its own branch, when it changes what a reader would do or see: a prerequisite, a command, a configuration value, or something a creator can now do. It describes only what is merged and carries a status line naming the version the repository is at. The reviewer checks it with the rest of the change. This is part of every milestone's scope without being listed in its "Delivers". `M32` proves the `README` on a clean machine, and `M72` adds the walkthrough.
 - `CLAUDE.md`'s current state is kept the same way, as the maintainer decided on 2026-11-30. Each milestone sets it, on its own branch, to name that milestone as the last one merged and the version it sets, so the squash commit carries the update and nothing is committed to the default branch for it. The reviewer checks it with the rest of the change. This too is part of every milestone's scope without being listed in its "Delivers".
-- The project's own rules live in `.claude/rules/project/`, where `core/workflow-core.md` has a project record them, as the maintainer decided on 2026-12-09. `M1` creates the folder with the conventions of this list that a change can break, as rule files with no `paths:` frontmatter, since they hold for the whole repository. Each convention or deliberate deviation that a later milestone establishes is added there on that milestone's branch, to the file that already covers its subject or to a new one, which is path-scoped when it governs only some of the files. Until 2026-12-09 these documents had `CLAUDE.md` record them. Claude Code loads these files without an import, `workflow-agent-review-solo` puts them within the reviewer's authority, and a sync neither writes nor audits them. No milestone edits a synced module: a change to one is made in claude-rules and arrives with the next sync.
+- The project's own rules live in `.claude/rules/project/`, where `core/workflow-core.md` has a project record them, as the maintainer decided on 2026-12-09. `M1` creates the folder with the conventions of this list that a change can break, as rule files with no `paths:` frontmatter, since they hold for the whole repository. Each convention or deliberate deviation that a later milestone establishes is added there on that milestone's branch, to the file that already covers its subject or to a new one, which is path-scoped when it governs only some of the files. Until 2026-12-09 these documents had `CLAUDE.md` record them. Claude Code loads these files without an import, `workflow-agent-review-solo` puts them within the reviewer's authority, and a sync neither writes nor audits them. No milestone edits a synced module: a change to one is made in claude-rules and arrives with the next sync. A deviation recorded in that folder prevails over the module rule it names. No module says which of the two the reviewer follows, so this is the maintainer's decision for the project, taken on 2026-12-09, and `M1` records it as a rule file.
+- The conventions these documents state with no module behind them are recorded the same way, each by the first milestone that applies it, so that the reviewer can cite them (decided on 2026-12-09): the acting creator's id as a required parameter of every read-interface method that reads a story's data, by `M6`; foreign keys between aggregates that do not cascade, by `M10`; no command deletes an image file, by `M12`; no interactive component injects Identity's user manager, its sign-in manager or the accounts `DbContext`, by `M15`; a command authorized inside its handler and never only in the host, and the whole-story operations of section 2, by `M17`; every command run through the one host helper, by `M49`; and the administration use cases as the one exception to the acting creator, by `M52`.
 
 Standard loop:
 
@@ -786,9 +786,9 @@ None of these is decided unless its row says it is settled. Each open one has a 
 | # | Question | Proposed default | Settle by |
 |---|---|---|---|
 | `O1` | The game rules of architecture section 6 | As proposed | `M54` |
-| `O2` | Canvas positions: one shared layout per story or one per creator; conflict policy | Shared, last writer wins, in a `ScenePlacement` aggregate | `M26` |
-| `O3` | Browser-level tests (Playwright) for JS interop and render-mode wiring, or accept as boundary | A small Playwright suite | `M34` |
-| `O4` | What a Viewer may do beyond reading: validate, preview, playtest, export a story package. Search, statistics, the graph exports, the image library list and the trashed scenes count as reading (decided on 2026-11-30) | Validate, preview and playtest; no package export | `M48` |
+| `O2` | Canvas positions: one shared layout per story or one per creator; conflict policy | Settled on 2026-12-09: one shared layout per story, last writer wins, in a `ScenePlacement` aggregate, which `M26` builds. Both documents were already written to that default | Settled |
+| `O3` | Browser-level tests (Playwright) for JS interop and render-mode wiring, or accept as boundary | A small Playwright suite, built by `M34`. Decided on 2026-12-09: the question is asked at the first interactive page and not after the MVP, because `frontend-blazor` has a project test in a browser what bUnit cannot cover, or accept it as a boundary and say so. The same plan says what is accepted as a boundary until the suite exists | `M17` |
+| `O4` | What a Viewer may do beyond reading: validate, preview, playtest. Whether a Viewer may export a package or duplicate a story is part of `O16` (decided on 2026-12-09). Search, statistics, the graph exports, the image library list and the trashed scenes count as reading (decided on 2026-11-30) | Validate, preview and playtest | `M48` |
 | `O5` | Deployment artifact, how migrations are applied, where data-protection keys are kept, reverse proxy assumptions | A container image; migrations applied by an explicit step before start | `M69` |
 | `O6` | Account deletion and any password recovery without email | Settled on 2026-11-24: deletion by the creator is a post-v1 candidate; recovery is the administrator's reset in v1 (`M51`), and the MVP has none, which is a known limit | Settled |
 | `O7` | Automated batch playthroughs or rule-aware reachability analysis | Settled on 2026-11-24: not in v1; a post-v1 candidate (section 1.3) | Settled |
@@ -800,13 +800,13 @@ None of these is decided unless its row says it is settled. Each open one has a 
 | `O13` | Versioning and tagging conventions of section 3 | Settled on 2026-11-23: as proposed, with the clarifications section 3 now carries | Settled |
 | `O14` | Default branch name; repository license | Ask. The repository's initial commit already has `master` as its default branch and an Apache 2.0 `LICENSE`, so the question is whether to keep both | `M1` |
 | `O15` | Model and effort the `code-reviewer` agent is pinned to | Ask | `M2` |
-| `O16` | Who may export a story package, and who may import. Duplicating a story (`M44`) follows the answer for export | Owner and Editor export; any signed-in creator imports. Decided on 2026-12-09: the question is settled in two halves, each by the first milestone that applies it | `M44` for export and duplicating; `M67` for import |
+| `O16` | Who may export a story package, a Viewer included. Duplicating a story (`M44`) follows the answer | Owner and Editor; a Viewer does not. The other half of this question was settled on 2026-12-09: any signed-in creator imports a package, and becomes the Owner of the story it creates | `M44` |
 | `O17` | How the canvas is tried over a real network while the MVP runs only on localhost | Settled on 2026-11-24: `M27` tries it on localhost with a simulated network delay; the measurement over a real network stays in `M71` | Settled |
 | `O18` | Whether the MVP's `Story` aggregate already holds members and the three roles | Settled on 2026-11-24: yes, as `D15` and `D16` describe. Managing members and the read-only editor wait for v1 (`M47`, `M48`) | Settled |
 | `O19` | Narrative text format | Settled on 2026-11-24 for the MVP: plain text in paragraphs, with no formatting marks. Still open: whether formatting is added later, which is decided when the package format is specified | `M67` |
 | `O20` | Whether the MVP ends with a closing milestone | Settled on 2026-11-23 with the milestone map: yes, `M32` | Settled |
 | `O21` | Whether a scene must have a title | Optional: a scene without one is shown by a text excerpt; a title that is given is non-blank and bounded in length | `M3` |
-| `O22` | What restoring a scene from the trash brings back, how the trash treats a scene's chapter, image and placement, and whether duplicating a story copies its trashed scenes | Its own content and outgoing transitions; links that other scenes had to it are not restored. A duplicate holds no trashed scenes. The rest is settled in the plan | `M42` |
+| `O22` | What restoring a scene from the trash brings back, how the trash treats a scene's chapter, image and placement, whether a trashed scene still counts as using its image (which decides whether the image library can remove that image meanwhile), and whether duplicating a story copies its trashed scenes | Its own content and outgoing transitions; links that other scenes had to it are not restored. A duplicate holds no trashed scenes. The rest is settled in the plan | `M42` |
 | `O23` | How an account becomes an administrator | Settled on 2026-11-24: the first account registered on an empty server (`D12`) | Settled |
 | `O24` | What happens to the stories of a removed account | The stories it owns are deleted with it, after the administrator confirms; it is removed from the stories it only belongs to | `M52` |
 | `O25` | Whether there can be more than one administrator, and how an administrator who has lost their password gets back in | Settled on 2026-12-09 for the first part: v1 has exactly one administrator, the first account (`O23`), and that account cannot be removed. Still open: the operator step on the server that lets the administrator back in, described in the operator notes. Until that step exists a lost administrator password cannot be recovered, as in the MVP | `M69` |
@@ -817,7 +817,7 @@ None of these is decided unless its row says it is settled. Each open one has a 
 | `O30` | The domain shape of "a story holds an image": an aggregate of its own, part of `Story`, or a row with no domain type | An aggregate of its own (story id, image reference, size in bytes). `design-cqrs` has a command change stored state only through a root, and inside `Story` every upload would change the story's version | `M13` |
 | `O31` | What "resolves to a stored image" means in validation rule 6: a `story_images` row, or a file in the image folder | A row. Validation reads no file; a file missing from the folder is an operator matter, for the notes on backups | `M13` |
 | `O32` | Where auto-layout runs, which decides how `RelayoutChapter` gets its positions, and whether depth counts paths that leave the chapter | In Application, as one plain class that `GetStoryMap` and `RelayoutChapter` both use. The analyzer computes and performs no I/O, so the read and write split of `design-cqrs` does not bind its interface. Depth counts transitions inside the chapter only | `M24` |
-| `O33` | Which commands carry the version their edit was based on | Those that edit a scene's content or the rulebook. A command on `Story` (title, start scene, chapters, members) carries none: it loads, changes and saves, and the database check alone guards it, so creators changing different parts of a story do not refuse each other | `M18` |
+| `O33` | Which commands carry the version their edit was based on | Those that edit a scene's content or the rulebook. A command on `Story` (title, start scene, chapters, members) carries none: it loads, changes and saves, and the database check alone guards it, so creators changing different parts of a story do not refuse each other. Decided on 2026-12-09: asked in `M17`, whose `RenameStory` is the first command the answer governs | `M17` |
 | `O34` | When a story's `Rulebook` comes to exist, for new stories and for those created before it | The first command that edits it creates it; a story without one has no definitions | `M54` |
 | `O35` | The form of the story corpus and the project it lives in, since several test projects use it | Code that builds real aggregates, from which the snapshot is derived, in one shared project under `test/` that the test projects reference. The areas table says whether that project joins the area | `M7` |
 | `O36` | Which kind of domain type `Playthrough` is: `design-domain-model` lists five, and it matches none | It follows the shape rules of an entity (a class, private state, changed only through its methods, refusals as domain exceptions) with no id and no aggregate, recorded as a deliberate deviation | `M31` |
@@ -825,11 +825,13 @@ None of these is decided unless its row says it is settled. Each open one has a 
 | `O38` | What the broadcaster is told when a change concerns creators and not one open story: a creator added to or removed from a story, a story created, deleted or restored | The helper names the story and the creators concerned, and each library listens for its own creator | `M49` |
 | `O39` | Whether a migration must keep the data a database already holds, before `1.0.0` | From the MVP's tag on, yes: a migration keeps existing data unless the maintainer agrees, in that milestone's plan, to drop it. Before that tag a database may be recreated | `M32` |
 | `O40` | When the synced rule modules are audited against their source, and how a re-sync is done | `-Check` at each phase close. A re-sync is a change of its own, on its own branch, that the maintainer approves, and never part of a feature milestone | `M1` |
+| `O41` | Which kind a new scene has, and whether `AddScene` takes one | A new scene is a Choice scene with no choices, and `AddScene` takes no kind; the creator changes it with `ChangeSceneKind` | `M3` |
+| `O42` | Whether a story in the trash counts toward its Owner's storage quota, and whether a transfer of ownership is checked against the new Owner's quota | A trashed story counts. A transfer that would take the new Owner over the quota is refused | `M53` |
 
 ## 6. First actions
 
 1. **Read this document, the architecture and every imported rule module.** Then confirm the status of both documents with the maintainer: they are living drafts until the maintainer declares them settled, and no milestone starts before that.
-2. **Plan `M1`.** Settle `O14` with the maintainer as part of the plan, and present it for approval. `O13` is already settled (section 3).
-3. **Deliver `M1`**: the scaffolded repository, the synced rule set, `CLAUDE.md`, the first `README` and green CI. `CLAUDE.md` states what the project is, points to this document and to the architecture, gives the current state and the commands, carries the pasted `@import` lines and the `## Architecture areas` table, points to the project's own rules in `.claude/rules/project/`, and lists the constraints an agent would not guess: strict TDD, never commit to the default branch, plans need approval, only the host references Infrastructure, integration tests need Docker.
+2. **Plan `M1`.** Settle `O14` and `O40` with the maintainer as part of the plan, and present it for approval. `O13` is already settled (section 3).
+3. **Deliver `M1`**: the scaffolded repository, the synced rule set, `CLAUDE.md`, the first `README` and green CI. `CLAUDE.md` states what the project is, points to this document and to the architecture, gives the current state and the commands, carries the pasted `@import` lines and the `## Architecture areas` table, points to the project's own rules in `.claude/rules/project/`, and lists the constraints an agent would not guess: strict TDD, never commit to the default branch, plans need approval, under `src/` only the host references Infrastructure, integration tests need Docker.
 4. **Deliver `M2`**: the reviewer agent, settling `O15`.
-5. **Continue through section 2 in numeric order**, one milestone per branch, starting with `M3` (which settles `O10`). Each milestone updates `CLAUDE.md`'s current state on its own branch, before the merge (section 3).
+5. **Continue through section 2 in numeric order**, one milestone per branch, starting with `M3` (which settles `O10`, `O21` and `O41`). Each milestone updates `CLAUDE.md`'s current state on its own branch, before the merge (section 3).
