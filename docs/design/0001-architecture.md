@@ -61,11 +61,11 @@ The maintainer made these on 2026-11-20, unless a row gives a later date. They a
 |---|---|---|
 | `D1` | Rule set | claude-rules, application archetype, solo workflow |
 | `D2` | Agent review | `workflow-agent-review-solo`: a separate reviewer agent reads each feature branch before the maintainer approves the squash-merge |
-| `D3` | Architecture overlay | `architecture-clean`, one area named `Fourthwall` |
+| `D3` | Architecture overlay | `architecture-clean`, one area named `Fourthwall`. `architecture-areas` was added on 2026-12-09, so that the architecture and design overlays bind that area and not the host (section 4.1) |
 | `D4` | Design overlays | `design-domain-model` and `design-cqrs` |
 | `D5` | Database | PostgreSQL, one server database for all stories |
 | `D6` | Data access | EF Core (`persistence-efcore`) |
-| `D7` | Graph engine | A graph library, behind an Application-layer interface; no hand-written graph algorithms. Which library is not decided here: the maintainer chooses it when the adapter is planned (`O27`). Changed on 2026-11-30; it named a library |
+| `D7` | Graph engine | A graph library, behind an Application-layer interface; no hand-written graph algorithms. Which library is not decided here: the maintainer chooses it when the analyzer interface is designed, before the adapter is built (`O27`; that timing was decided on 2026-12-09). Changed on 2026-11-30; it named a library |
 | `D8` | UI | Blazor (`frontend-blazor`); the editor, library and playtest pages use Interactive Server; account pages and the administration area stay static SSR |
 | `D9` | Target framework | `net10.0` only |
 | `D10` | Deployment | One hosted multi-user server. A solo creator runs the same app on localhost and signs in like anyone else. There is no separate offline mode |
@@ -96,15 +96,27 @@ The new repository takes its conventions from the maintainer's claude-rules repo
 | workflow | `workflow-solo` | One contributor, no pull requests |
 | workflow | `workflow-agent-review-solo` | `D2` |
 | architecture | `architecture-clean` | `D3` |
+| architecture | `architecture-areas` | The host is outside the area (below) |
 | design | `design-domain-model` | `D4` |
 | design | `design-cqrs` | `D4` |
 | persistence | `persistence-efcore` | `D6` |
 | frontend | `frontend-blazor` | `D8` |
 
+`architecture-areas` is imported because the overlays whose names start with `architecture-` or `design-` apply to part of the repository and not to all of it. The three layer projects and their test projects are the one area, `Fourthwall`. The host, `Fourthwall.Web`, and its test projects are in no area. The accounts code the host holds (the Identity pages, invitations, the administration area, the accounts lookup service) has no handlers and makes no call into Application, and without this overlay `design-cqrs` and `design-domain-model` would bind it. Those overlays still bind the host in its dealings with the area: the one call into Application, the query after a command, the `catch` that translates a domain exception. `CLAUDE.md` carries the table the overlay requires:
+
+```markdown
+## Architecture areas
+
+| Area | Paths | Overlays |
+|---|---|---|
+| Fourthwall | `src/Fourthwall.Domain/**`, `src/Fourthwall.Application/**`, `src/Fourthwall.Infrastructure/**`, `test/Fourthwall.Domain.*/**`, `test/Fourthwall.Application.*/**`, `test/Fourthwall.Infrastructure.*/**` | `architecture-clean.md`, `design-domain-model.md`, `design-cqrs.md` |
+```
+
+The paths name each project, because a glob such as `src/Fourthwall.*/**` would take in the host. Decided on 2026-12-09; before that, this document listed the overlay as not needed.
+
 Not imported, and why:
 
 - `architecture-vertical-slice`, `architecture-modular-monolith`: alternatives the maintainer declined (`D3`). Encounters and playtests read scenes directly, so the parts do not separate into modules that own their own tables.
-- `architecture-areas`: only needed when overlays apply to part of a repo. There is one area.
 - `design-event-driven`: nothing in v1 reacts to another part's committed state through integration events. Live updates between creators are a UI concern handled in the host (section 5.7). Because neither this overlay nor `design-event-sourcing` is imported, `design-domain-model` says the area has **no domain event types**.
 - `design-event-sourcing`: declined (`D4`).
 - `persistence-dapper`, `frontend-mvc`, `benchmarks`, `workflow-team`, `workflow-agent-review-team`, the Unity modules: not applicable.
@@ -114,7 +126,7 @@ Not imported, and why:
 From the claude-rules checkout:
 
 ```powershell
-./tools/sync.ps1 -Target <path-to-new-repo> -Profile application-solo -Add workflow-agent-review-solo,architecture-clean,design-domain-model,design-cqrs,persistence-efcore,frontend-blazor
+./tools/sync.ps1 -Target <path-to-new-repo> -Profile application-solo -Add workflow-agent-review-solo,architecture-clean,architecture-areas,design-domain-model,design-cqrs,persistence-efcore,frontend-blazor
 ```
 
 `-Add` makes the result a composition, so the script copies no profile manifest and prints the `@import` lines to paste into the new repo's `CLAUDE.md`. Commit the copied modules together with `.claude/rules/.sync-source`. Audit later with `-Target <path> -Check`.
@@ -137,7 +149,9 @@ These are the rules that most constrain the architecture. The modules themselves
 - **Blazor** (`frontend-blazor`): render mode is chosen per page, with the reason stated in the commit; scoped services are per circuit; JS interop only from `OnAfterRenderAsync` or event handlers; `EditForm` with a dedicated model for forms; component styles in `<Name>.razor.css`.
 - **Application archetype**: no `dotnet pack`; XML docs only where intent is not obvious; configuration from `appsettings*.json`, environment and user-secrets.
 
-Two deliberate deviations from the imported rules are planned: the play surface calls the Domain playthrough engine directly (section 5.9), and the editor session runs a command and then its queries on behalf of the components (section 5.7). If another becomes necessary, propose it to the maintainer and record it in `CLAUDE.md` under a "Deliberate deviations" heading with its reason.
+Two deliberate deviations from the imported rules are planned: the play surface calls the Domain playthrough engine directly (section 5.9), and the editor session runs a command and then its queries on behalf of the components, as well as the several queries one event needs (section 5.7). If another becomes necessary, propose it to the maintainer and record it, with its reason, as a rule of the project's own (below).
+
+The project's own rules live in `.claude/rules/project/`, where `core/workflow-core.md` has a project record a convention it establishes. They are Markdown rule files by subject: one with no `paths:` frontmatter holds for the whole repository, and one that governs only some of the files names them in a `paths:` list. The folder holds the project's conventions and its deliberate deviations, so that the reviewer can cite the first and judges the second as choices. Until 2026-12-09 this document had `CLAUDE.md` record them. Claude Code loads the files without an import, `workflow-agent-review-solo` puts them within the reviewer's authority, and a sync neither writes nor audits them. What a module has the project state in `CLAUDE.md`, such as the areas table of section 4.1, stays in `CLAUDE.md`. Decided on 2026-12-09.
 
 ## 5. Architecture
 
@@ -154,6 +168,7 @@ fourthwall/
 ├─ compose.yaml                     # PostgreSQL for local development
 ├─ .claude/
 │  ├─ rules/                        # synced from claude-rules (section 4.2)
+│  │  └─ project/                   # the project's own rules (section 4.3)
 │  └─ agents/code-reviewer.md
 ├─ docs/roadmap.md                  # scope, milestones, workflow, open decisions
 ├─ docs/design/
@@ -285,7 +300,7 @@ Every use case is a command or a query. The catalogue below is indicative; names
 | Chapters | `AddChapter`, `RenameChapter`, `MoveChapter`, `RemoveChapter`, `MoveSceneToChapter` | (chapters arrive with `GetStoryMap` and the scene list) |
 | Transitions | `AddChoice`, `RelabelChoice`, `RetargetChoice`, `MoveChoice`, `RemoveChoice`, `SetFollowUp`, `ClearFollowUp` | — |
 | Images | `AttachSceneImage`, `ClearSceneImage`, `RemoveStoryImage` | `OpenSceneImage`, `ListStoryImages` |
-| Canvas | `PlaceScene`, `RelayoutChapter` | (positions arrive with `GetStoryMap`) |
+| Canvas | `PlaceScene`, `AddSceneAt`, `RelayoutChapter` | (positions arrive with `GetStoryMap`) |
 | Trash | `RestoreScene`, `RestoreStory`, `DeleteSceneForGood`, `DeleteStoryForGood` | `ListTrash` |
 | Checking | — | `ValidateStory`, `GetStoryStatistics`, `ExportStoryGraph` |
 | Members | `AddStoryMember`, `ChangeMemberRole`, `RemoveStoryMember`, `TransferOwnership` | `ListStoryMembers` |
@@ -298,7 +313,7 @@ Cross-cutting rules for every use case:
 
 - **Authorization is enforced below the host, never only in components.** Every command and query takes the acting creator's id. A command's handler loads the `Story` and asks it whether this creator may do this, from the first command written: a Viewer is refused by every command long before the product can create one. A query filters by membership and returns nothing for a non-member: every read-interface method takes the creator's id as a required parameter, its contract in Application says so, and the filter is one predicate of the query itself, in the implementation. That holds for a query that is a single call and so has no handler (`design-cqrs`), which is why the rule cannot be "in Application" alone. Page-level `[Authorize]` is a convenience on top. Decided on 2026-11-27.
 - **The administration use cases are the one exception.** A small, named group serves the server administrator: `RemoveCreator`, which does to a creator's stories and memberships what `O24` decides, and `ListStorageByOwner`. They take no acting creator and check no membership, because the administrator is a member of none of those stories and the area does not know what an administrator is (`D13`). Their contract in Application says the caller must be the server administrator. The host establishes that, as it establishes the creator's id for every other use case, and only the administration pages call them. Decided on 2026-11-30.
-- **Conflict detection.** Each aggregate root carries a version. A command that edits a scene carries the version the creator's edit was based on. If the stored version differs, the command fails with a conflict the component translates into a "this scene was changed, reload" prompt. The database concurrency check closes the remaining race (`O11`). Both failures are one exception type declared in Application: a `sealed class` deriving directly from `Exception`, one type for every aggregate, carrying which aggregate was stale. A handler throws it when the versions differ, and the write-interface implementation throws it when the database check fires, in place of EF Core's own error. Only a component translates it, in a `catch` naming the type, as with a domain exception. No rule module supplies this convention, so `CLAUDE.md` records it. Decided on 2026-11-27. Canvas placement is the exception: last writer wins (`O2`).
+- **Conflict detection.** Each aggregate root carries a version. A command that edits a scene carries the version the creator's edit was based on. If the stored version differs, the command fails with a conflict the component translates into a "this scene was changed, reload" prompt. The database concurrency check closes the remaining race (`O11`). Both failures are one exception type declared in Application: a `sealed class` deriving directly from `Exception`, one type for every aggregate, carrying which aggregate was stale. A handler throws it when the versions differ, and the write-interface implementation throws it when the database check fires, in place of EF Core's own error. Only a component translates it, in a `catch` naming the type, as with a domain exception. No rule module supplies this convention, so a rule file in `.claude/rules/project/` records it (section 4.3). Decided on 2026-11-27. Canvas placement is the exception: last writer wins (`O2`).
 - **A command returns nothing, or the id of what it created.** The editor session, or the component on a page that has none, then runs the query for what changed.
 - **`CancellationToken` on every handler**, threaded through to EF Core.
 
@@ -325,9 +340,9 @@ Three primary surfaces, wrapped by a story library:
 
 **Autosave.** Every committed edit is a command, saved at once. A circuit that drops loses only what was typed and not yet committed. Playtest state lives in circuit memory and is deliberately disposable: a dropped connection ends the playtest.
 
-**Live updates.** After a component's command succeeds and its follow-up query returns, the host tells an in-process broadcaster which story and scene changed. Every other circuit showing that story re-runs its queries. This is UI synchronization between circuits of one server, so it is host code: the area does not know about it, and it is not an integration event. The editor session (below) is the one place that tells the broadcaster, so no component can forget to. If a creator has an uncommitted draft in a scene that someone else just changed, the dock shows the reload prompt instead of overwriting the draft.
+**Live updates.** After a component's command succeeds and its follow-up query returns, the host tells an in-process broadcaster which story and scene changed. Every other circuit showing that story re-runs its queries. This is UI synchronization between circuits of one server, so it is host code: the area does not know about it, and it is not an integration event. One host helper runs a command and then tells the broadcaster, and every host call site that runs a command goes through it: the editor session (below), the library page and the administration area. No command is run any other way, so no call site can forget to. Decided on 2026-12-09; before that, the editor session alone told the broadcaster, which left out the commands run outside the editor. If a creator has an uncommitted draft in a scene that someone else just changed, the dock shows the reload prompt instead of overwriting the draft.
 
-**Editor session.** One object per circuit is the only code that runs a command for the editor's components. It calls the command, then runs the queries for the state the command changed, and hands the fresh state to the dock, the canvas and the validation panel, which all show the same story. It exists from the first editor page; with live updates it also tells the broadcaster and listens to it. It is host code and cannot be a use case, because `design-cqrs` forbids a command from running a query. It relies on the exception `design-cqrs` gives a Blazor component (a command, then the query for what it changed), applied here to a class the components share. That is a deliberate deviation, and `CLAUDE.md` records it. Decided on 2026-11-27.
+**Editor session.** One object per circuit is the only code that runs a command for the editor's components. It calls the command, then runs the queries for the state the command changed, and hands the fresh state to the dock, the canvas and the validation panel, which all show the same story. It exists from the first editor page; with live updates it runs its commands through the helper that tells the broadcaster, and listens to it. It is host code and cannot be a use case, because `design-cqrs` forbids a command from running a query. It relies on the exception `design-cqrs` gives a Blazor component (a command, then the query for what it changed), applied here to a class the components share. That is a deliberate deviation, and a rule file in `.claude/rules/project/` records it (section 4.3). Decided on 2026-11-27. The session also runs the several queries one event needs when no command ran: opening the editor, changing chapter, and refreshing after another creator's change. That widens the same deviation and is recorded with it. Two commands for one event are not covered: an event that changes two aggregates gets one command of its own, as adding a scene at a point on the canvas does (`AddSceneAt`, which adds the scene and places it in one transaction). Decided on 2026-12-09.
 
 **Domain exceptions and conflicts** are translated only in components, each in a `catch` naming the exception type, each with a test asserting what the creator sees.
 
@@ -338,24 +353,24 @@ Three primary surfaces, wrapped by a story library:
 - **Membership lives in the area**: `StoryMember` rows hold a creator id and a role. There is no foreign key from them to the accounts schema, since the two belong to different owners.
 - **Translating between the two is host code.** To add a member, the host looks the creator up by email through Identity and passes the id to `AddStoryMember`. When no account uses the address, the Owner is told so plainly and pointed to the administrator's invitations: the members list would reveal it anyway, and only invited people have accounts. To show members, the host maps the ids `ListStoryMembers` returns to display names.
 - **Interactive components reach account data only through a host lookup service** with two read methods: an account id by email, and display names for a set of ids. Each call uses a short-lived context. No interactive component injects Identity's user manager, its sign-in manager or the accounts `DbContext`: in an interactive component a scoped service lives as long as the circuit, and `frontend-blazor` forbids a context that does. Those Identity services stay on static pages, where a scope lasts one request. Decided on 2026-11-27.
-- **The administrator acts on the area through the administration use cases** (section 5.5). Removing an account calls `RemoveCreator` first and deletes the Identity account second, so a failure in between leaves an account with no stories, which the administrator removes again. The storage quota is not one of those use cases: the handler that accepts an upload sums the images held by the stories of the story's Owner and refuses an upload over the limit, which comes from configuration. Nothing about another story is returned to the creator.
+- **The administrator acts on the area through the administration use cases** (section 5.5). Removing an account calls `RemoveCreator` first and deletes the Identity account second, so a failure in between leaves an account with no stories, which the administrator removes again. The storage quota is not one of those use cases: the handler that accepts an upload sums the images held by the stories of the story's Owner and refuses an upload over the limit, which comes from configuration and is one value for every account. Every image record of a story counts toward its Owner, so duplicating a story and importing a package are checked as an upload is. Decided on 2026-12-09. Nothing about another story is returned to the creator.
 
 | Role | Can |
 |---|---|
 | Owner | Everything an Editor can, plus manage members, transfer ownership, delete the story and, with the trash, restore it or delete it for good |
-| Editor | Everything a Viewer can, plus change everything inside the story: its title, start scene, chapters, scenes, transitions, images, layout, rulebook and encounters; restore a trashed scene or delete it for good; duplicate the story and export its package (`O16`) |
-| Viewer | Read everything inside the story and change nothing: the map and dock, search, statistics, the graph exports, the image library and the trashed scenes; validate, preview and playtest (`O4`) |
+| Editor | Everything a Viewer can, plus change everything inside the story: its title, start scene, chapters, scenes, transitions, images, layout, rulebook and encounters; restore a trashed scene or delete it for good; and, as `O16` proposes, duplicate the story and export its package |
+| Viewer | Read everything inside the story and change nothing: the map and dock, search, statistics, the graph exports, the image library and the trashed scenes; and, as `O4` proposes, validate, preview and playtest |
 
-An Editor changes everything inside the story, and the Owner alone decides who has access and whether the story exists. A trashed story is listed only in its Owner's trash. Duplicating is an export followed by an import, so it follows what `O16` decides for export. Decided on 2026-11-30.
+An Editor changes everything inside the story, and the Owner alone decides who has access and whether the story exists. A trashed story is listed only in its Owner's trash. For authorization, duplicating a story counts as exporting it, so it follows what `O16` decides for export; it is built as a copy of the story, and no package is involved. Decided on 2026-11-30. What the table marks as proposed is not decided until `O4` and `O16` are (clarified on 2026-12-09).
 
-A creator cannot delete their own account in v1 (`O6`). The administrator can remove one (`O24`).
+A creator cannot delete their own account in v1 (`O6`). The administrator can remove one (`O24`). There is exactly one administrator, the first account, and the administrator's own account cannot be removed, so a server never returns to open registration (`O25`; decided on 2026-12-09).
 
 ### 5.9 Preview and playtest
 
 Both run one engine, the `Playthrough` type in Domain, over an immutable copy of the story.
 
 - **What the engine reads** is a Domain value object, `PlayableStory` (indicative name): built once, never changed, holding everything the engine needs. The response of `GetPlayableStory` carries it. `design-cqrs` forbids a response from holding an entity, not a value object.
-- **Who calls the engine** is the play-surface component, which holds it for the life of the preview or playtest, makes one call to it per click and renders from its state. This is a deliberate deviation from the rule of `architecture-clean` that a UI event makes its one call into Application, and `CLAUDE.md` records it. The reasons: advancing a playthrough touches no stored state, so by the definitions of `design-cqrs` it is neither a command nor a query; and an Application type in between would only forward the call, which `architecture-clean` says not to write. Decided on 2026-11-27.
+- **Who calls the engine** is the play-surface component, which holds it for the life of the preview or playtest, makes one call to it per click and renders from its state. This is a deliberate deviation from the rule of `architecture-clean` that a UI event makes its one call into Application, and a rule file in `.claude/rules/project/` records it (section 4.3). The reasons: advancing a playthrough touches no stored state, so by the definitions of `design-cqrs` it is neither a command nor a query; and an Application type in between would only forward the call, which `architecture-clean` says not to write. Decided on 2026-11-27.
 
 - **Preview** is the reader's-eye check: read scene by scene, click choices, see images, and see each chapter's number, and its title if it has one, on entering it. Rules are off: every choice is available and encounters are skipped by picking an outcome.
 - **Playtest** applies the full rules: starting state from the rulebook, conditions gating choices, effects, dice checks, and combat. A state panel shows stats, inventory, flags and deck as they change, with a log of every roll and effect.
