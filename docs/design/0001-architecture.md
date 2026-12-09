@@ -1,6 +1,6 @@
 # Fourthwall — Architecture
 
-**Status:** Living draft. The scope of v1 is still being decided and development has not started · **Date:** 2026-11-20
+**Status:** Settled. The maintainer declared this document settled on 2026-12-09; development has not started · **Date:** 2026-11-20
 
 *Fourthwall* is the invisible boundary between a story and its audience. This tool exists so creators can build worlds that readers step through, one choice at a time.
 
@@ -8,7 +8,7 @@
 
 This document says how Fourthwall is built. The roadmap (`docs/roadmap.md`) says what is built and in what order, and is the one to read first.
 
-- **This is a living draft** until the maintainer declares it settled. While it is, decisions are recorded here as they are made.
+- **This document is settled.** The maintainer declared it and the roadmap settled on 2026-12-09; until then both were living drafts. A later decision is still recorded here, with its date.
 - **Section 3** lists decisions the maintainer has already made. They are settled: do not reopen them without the maintainer asking.
 - **Section 6** is a *proposal* for the game rules. Nothing in it is approved until the maintainer approves it (see `O1`).
 - **Open decisions** (`O1` onwards) are listed in roadmap section 5, each with a proposed default. Never settle one silently: ask the maintainer.
