@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Fourthwall.Application\Fourthwall.Application.csproj" />
+    <ProjectReference Include="..\Fourthwall.Infrastructure\Fourthwall.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

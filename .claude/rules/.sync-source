@@ -1,0 +1,4 @@
+700e31a1296f4776a6c24148ec8c08fc0e7178a7
+profile: application-solo
+workflow: solo
+add: workflow-agent-review-solo, architecture-clean, architecture-areas, design-domain-model, design-cqrs, persistence-efcore, frontend-blazor

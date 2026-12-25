@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Fourthwall.Application/Fourthwall.Application.csproj" />
+    <Project Path="src/Fourthwall.Domain/Fourthwall.Domain.csproj" />
+    <Project Path="src/Fourthwall.Infrastructure/Fourthwall.Infrastructure.csproj" />
+    <Project Path="src/Fourthwall.Web/Fourthwall.Web.csproj" />
+  </Folder>
+</Solution>
