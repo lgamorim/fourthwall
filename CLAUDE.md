@@ -19,8 +19,8 @@ between them, validate that the story works and play it through. It is
 
 ## Current state
 
-- `M1` (repository scaffolding and CI) is the last milestone merged. It
-  set the version to `0.1.0-preview.1`.
+- `M2` (the reviewer agent) is the last milestone merged. It set the
+  version to `0.1.0-preview.2`.
 - The solution holds the three layer projects, empty, and the host, a
   minimal app that only builds and starts. There is no test project
   yet: the first arrives with `M3`.

@@ -115,7 +115,7 @@ Depends on: `M1`.
 - **Delivers:** `.claude/agents/code-reviewer.md`, adapted from claude-rules' `.claude/rules/templates/reviewer-subagent.md`, with model and effort pinned. Nothing else.
 - **Settles:** `O15`.
 - **Done when:** the agent, invoked on a branch, returns a findings report in the form the overlay describes.
-- **Review:** this branch adds the definition that would review it. Ask the maintainer who reviews it.
+- **Review:** this branch adds the definition that would review it, so the maintainer decided on 2026-12-29 that a fresh in-session subagent given the overlay's contract reviews it, as one reviewed `M1`.
 
 #### M3 — Scene aggregate
 
@@ -799,7 +799,7 @@ None of these is decided unless its row says it is settled. Each open one has a 
 | `O12` | Whether to show who else has the story open | Settled on 2026-11-24: no, in the MVP and in v1 (section 1.4); a post-v1 candidate (section 1.3) | Settled |
 | `O13` | Versioning and tagging conventions of section 3 | Settled on 2026-11-23: as proposed, with the clarifications section 3 now carries | Settled |
 | `O14` | Default branch name; repository license | Settled on 2026-12-24: both are kept as the initial commit has them, `master` as the default branch and the Apache 2.0 `LICENSE` | Settled |
-| `O15` | Model and effort the `code-reviewer` agent is pinned to | Ask | `M2` |
+| `O15` | Model and effort the `code-reviewer` agent is pinned to | Settled on 2026-12-29: the `fable` model alias at `xhigh` effort. The alias is pinned and not a full model id, so the reviewer moves to each new Fable model without an edit to its definition | Settled |
 | `O16` | Whether an Editor may export a story package, as the Owner may. Duplicating a story (`M44`) follows the answer | Yes: Owner and Editor. The rest of this question was settled on 2026-12-09: a Viewer never exports a package or duplicates a story, and any signed-in creator imports a package, becoming the Owner of the story it creates | `M44` |
 | `O17` | How the canvas is tried over a real network while the MVP runs only on localhost | Settled on 2026-11-24: `M27` tries it on localhost with a simulated network delay; the measurement over a real network stays in `M71` | Settled |
 | `O18` | Whether the MVP's `Story` aggregate already holds members and the three roles | Settled on 2026-11-24: yes, as `D15` and `D16` describe. Managing members and the read-only editor wait for v1 (`M47`, `M48`) | Settled |

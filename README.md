@@ -8,7 +8,7 @@ editor in which creators will design scenes, wire choices between
 them, validate that the story works and play it through. The plan is
 .NET end to end: a domain model, EF Core on PostgreSQL, and Blazor.
 
-**Status:** `0.1.0-preview.1`. The repository is scaffolded: the
+**Status:** `0.1.0-preview.2`. The repository is scaffolded: the
 solution builds and the host starts. There is no editor yet, and
 nothing a creator can use.
 
