@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <IsPackable>false</IsPackable>
-    <Version>0.1.0-preview.2</Version>
+    <Version>0.1.0-preview.3</Version>
   </PropertyGroup>
 
   <!-- The build reports an unnecessary using directive (IDE0005) only when
@@ -18,6 +18,11 @@
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- xUnit v3 runs a test project as an executable. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('Tests'))">
+    <OutputType>Exe</OutputType>
   </PropertyGroup>
 
 </Project>

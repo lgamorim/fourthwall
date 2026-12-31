@@ -794,7 +794,7 @@ None of these is decided unless its row says it is settled. Each open one has a 
 | `O7` | Automated batch playthroughs or rule-aware reachability analysis | Settled on 2026-11-24: not in v1; a post-v1 candidate (section 1.3) | Settled |
 | `O8` | Exact definitions of the statistics, notably "longest path" in a graph with cycles | Depth of the deepest scene from the start | `M41` |
 | `O9` | Image size limit and accepted formats | PNG, JPEG, WebP; limit from configuration | `M12` |
-| `O10` | Ids as plain `Guid` or one-member value objects | Plain `Guid`, per the overlay's test | `M3` |
+| `O10` | Ids as plain `Guid` or one-member value objects | Settled on 2026-12-30: plain `Guid`, since no rule constrains an id. The caller gives a `Scene` its id, and the `Scene` creates the id of each choice it adds. Who creates the id of an entity inside another root is not decided here | Settled |
 | `O11` | Concurrency token: an explicit version the root increments, or a PostgreSQL system column | Explicit version, since a child-row change must also count | `M9` |
 | `O12` | Whether to show who else has the story open | Settled on 2026-11-24: no, in the MVP and in v1 (section 1.4); a post-v1 candidate (section 1.3) | Settled |
 | `O13` | Versioning and tagging conventions of section 3 | Settled on 2026-11-23: as proposed, with the clarifications section 3 now carries | Settled |
@@ -805,7 +805,7 @@ None of these is decided unless its row says it is settled. Each open one has a 
 | `O18` | Whether the MVP's `Story` aggregate already holds members and the three roles | Settled on 2026-11-24: yes, as `D15` and `D16` describe. Managing members and the read-only editor wait for v1 (`M47`, `M48`) | Settled |
 | `O19` | Narrative text format | Settled on 2026-11-24 for the MVP: plain text in paragraphs, with no formatting marks. Still open: whether formatting is added later, which is decided when the package format is specified | `M67` |
 | `O20` | Whether the MVP ends with a closing milestone | Settled on 2026-11-23 with the milestone map: yes, `M32` | Settled |
-| `O21` | Whether a scene must have a title | Optional: a scene without one is shown by a text excerpt; a title that is given is non-blank and bounded in length | `M3` |
+| `O21` | Whether a scene must have a title | Settled on 2026-12-30: optional. A scene without one is shown by a text excerpt; a title that is given is a `SceneTitle` value object, non-blank and at most 200 characters, kept as given and not trimmed | Settled |
 | `O22` | What restoring a scene from the trash brings back, how the trash treats a scene's chapter, image and placement, whether a trashed scene still counts as using its image (which decides whether the image library can remove that image meanwhile, and whether validation rule 6 warns that it is unused), and whether duplicating a story copies its trashed scenes | Its own content and outgoing transitions; links that other scenes had to it are not restored. A duplicate holds no trashed scenes. The rest is settled in the plan | `M42` |
 | `O23` | How an account becomes an administrator | Settled on 2026-11-24: the first account registered on an empty server (`D12`) | Settled |
 | `O24` | What happens to the stories of a removed account | The stories it owns are deleted with it, after the administrator confirms; it is removed from the stories it only belongs to | `M52` |
@@ -825,7 +825,7 @@ None of these is decided unless its row says it is settled. Each open one has a 
 | `O38` | What the broadcaster is told when a change concerns creators and not one open story: a creator added to or removed from a story, a story created, deleted or restored | The helper names the story and the creators concerned, and each library listens for its own creator | `M49` |
 | `O39` | Whether a migration must keep the data a database already holds, before `1.0.0` | From the MVP's tag on, yes: a migration keeps existing data unless the maintainer agrees, in that milestone's plan, to drop it. Before that tag a database may be recreated | `M32` |
 | `O40` | When the synced rule modules are audited against their source, and how a re-sync is done | Settled on 2026-12-24: `tools/sync.ps1 -Check` is run at the handoff of each milestone that closes a phase. A re-sync is a change of its own, made between milestones on a `feature/rules-sync-<short-sha>` branch, reviewed as any change is, and it does not advance `Version`. `.claude/rules/project/rule-set.md` records both | Settled |
-| `O41` | Which kind a new scene has, and whether `AddScene` takes one | A new scene is a Choice scene with no choices, and `AddScene` takes no kind; the creator changes it with `ChangeSceneKind` | `M3` |
+| `O41` | Which kind a new scene has, and whether `AddScene` takes one | Settled on 2026-12-30: a new scene is a Choice scene with no choices, and `AddScene` takes no kind; the creator changes it with `ChangeSceneKind` | Settled |
 | `O42` | Whether a story in the trash counts toward its Owner's storage quota, and whether a transfer of ownership is checked against the new Owner's quota | A trashed story counts. A transfer that would take the new Owner over the quota is refused | `M53` |
 
 ## 6. First actions

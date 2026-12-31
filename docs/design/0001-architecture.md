@@ -243,7 +243,7 @@ Ids are `Guid` unless a rule constrains one (`O10`). A creator is a `Guid` and n
 - **Ending** stops the story and carries an outcome: Death, Victory, or Other with a label.
 - **Encounter** (proposed, section 6.5) is a combat with a victory target, a defeat target and optionally an escape target.
 
-A scene enforces its shape: only a Choice scene holds choices, only a Linear scene has a follow-up, an Ending always has an outcome and never a way out. Changing a scene's kind discards the transitions the new kind cannot carry. Which kind a new scene has is open (`O41`).
+A scene enforces its shape: only a Choice scene holds choices, only a Linear scene has a follow-up, an Ending always has an outcome and never a way out. Changing a scene's kind discards the transitions the new kind cannot carry. A new scene is a Choice scene with no choices (`O41`, settled on 2026-12-30).
 
 **Value objects** (indicative): `StoryTitle`, `ChapterTitle`, `ChoiceLabel`, `EndingOutcome`, `ImageReference`, `PlayableStory` (section 5.9), and, with the game rules, the rule values `Condition`, `Effect`, `DiceExpression`.
 

@@ -5,4 +5,7 @@
     <Project Path="src/Fourthwall.Infrastructure/Fourthwall.Infrastructure.csproj" />
     <Project Path="src/Fourthwall.Web/Fourthwall.Web.csproj" />
   </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Fourthwall.Domain.UnitTests/Fourthwall.Domain.UnitTests.csproj" />
+  </Folder>
 </Solution>

@@ -8,9 +8,9 @@ editor in which creators will design scenes, wire choices between
 them, validate that the story works and play it through. The plan is
 .NET end to end: a domain model, EF Core on PostgreSQL, and Blazor.
 
-**Status:** `0.1.0-preview.2`. The repository is scaffolded: the
-solution builds and the host starts. There is no editor yet, and
-nothing a creator can use.
+**Status:** `0.1.0-preview.3`. The domain model has its first part,
+the scene with its choices, built and tested in memory. The host
+starts, but there is no editor yet, and nothing a creator can use.
 
 [The roadmap](docs/roadmap.md) says what is built and in what order,
 and [the architecture](docs/design/0001-architecture.md) says how.
@@ -26,6 +26,6 @@ From the repository root:
 
 ```
 dotnet build                          # a warning fails the build
-dotnet test                           # there is no test project yet
+dotnet test                           # the unit tests
 dotnet format --verify-no-changes     # the format check that CI enforces
 ```

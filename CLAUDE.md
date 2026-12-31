@@ -19,11 +19,12 @@ between them, validate that the story works and play it through. It is
 
 ## Current state
 
-- `M2` (the reviewer agent) is the last milestone merged. It set the
-  version to `0.1.0-preview.2`.
-- The solution holds the three layer projects, empty, and the host, a
-  minimal app that only builds and starts. There is no test project
-  yet: the first arrives with `M3`.
+- `M3` (the Scene aggregate) is the last milestone merged. It set the
+  version to `0.1.0-preview.3`.
+- `Fourthwall.Domain` holds the `Scene` aggregate. The Application and
+  Infrastructure projects are empty, and the host is a minimal app
+  that only builds and starts.
+- There is one test project, `Fourthwall.Domain.UnitTests`.
 
 ## Commands
 
@@ -76,6 +77,10 @@ prevails over the module rule it names.
   plans.
 - `rule-set.md`: precedence, deviations, the audit and re-sync of the
   synced modules.
+- `domain.md`: readings of the modules for the Domain layer and its
+  tests.
+- `testing.md`: the test framework, and no assertion or mocking
+  library.
 
 ## Constraints an agent would not guess
 
