@@ -8,9 +8,10 @@ editor in which creators will design scenes, wire choices between
 them, validate that the story works and play it through. The plan is
 .NET end to end: a domain model, EF Core on PostgreSQL, and Blazor.
 
-**Status:** `0.1.0-preview.3`. The domain model has its first part,
-the scene with its choices, built and tested in memory. The host
-starts, but there is no editor yet, and nothing a creator can use.
+**Status:** `0.1.0-preview.4`. The domain model has its first two
+parts, the scene with its choices and the story with its chapters and
+members, built and tested in memory. The host starts, but there is no
+editor yet, and nothing a creator can use.
 
 [The roadmap](docs/roadmap.md) says what is built and in what order,
 and [the architecture](docs/design/0001-architecture.md) says how.

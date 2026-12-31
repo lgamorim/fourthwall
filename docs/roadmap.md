@@ -794,7 +794,7 @@ None of these is decided unless its row says it is settled. Each open one has a 
 | `O7` | Automated batch playthroughs or rule-aware reachability analysis | Settled on 2026-11-24: not in v1; a post-v1 candidate (section 1.3) | Settled |
 | `O8` | Exact definitions of the statistics, notably "longest path" in a graph with cycles | Depth of the deepest scene from the start | `M41` |
 | `O9` | Image size limit and accepted formats | PNG, JPEG, WebP; limit from configuration | `M12` |
-| `O10` | Ids as plain `Guid` or one-member value objects | Settled on 2026-12-30: plain `Guid`, since no rule constrains an id. The caller gives a `Scene` its id, and the `Scene` creates the id of each choice it adds. Who creates the id of an entity inside another root is not decided here | Settled |
+| `O10` | Ids as plain `Guid` or one-member value objects | Settled on 2026-12-30: plain `Guid`, since no rule constrains an id. The caller gives a `Scene` its id, and the `Scene` creates the id of each choice it adds. Decided on 2026-12-31, with the plan of `M4`: the caller gives a `Story` its id, and the `Story` creates the id of each chapter it adds. Who creates the id of an entity inside any other root is not decided here | Settled |
 | `O11` | Concurrency token: an explicit version the root increments, or a PostgreSQL system column | Explicit version, since a child-row change must also count | `M9` |
 | `O12` | Whether to show who else has the story open | Settled on 2026-11-24: no, in the MVP and in v1 (section 1.4); a post-v1 candidate (section 1.3) | Settled |
 | `O13` | Versioning and tagging conventions of section 3 | Settled on 2026-11-23: as proposed, with the clarifications section 3 now carries | Settled |
