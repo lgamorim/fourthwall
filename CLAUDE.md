@@ -19,11 +19,12 @@ between them, validate that the story works and play it through. It is
 
 ## Current state
 
-- `M4` (the Story aggregate) is the last milestone merged. It set the
-  version to `0.1.0-preview.4`.
-- `Fourthwall.Domain` holds the `Scene` and `Story` aggregates. The
-  Application and Infrastructure projects are empty, and the host is a
-  minimal app that only builds and starts.
+- `M5` (rules across aggregates) is the last milestone merged. It set
+  the version to `0.1.0-preview.5`.
+- `Fourthwall.Domain` holds the `Scene` and `Story` aggregates and the
+  domain services for the rules across them. The Application and
+  Infrastructure projects are empty, and the host is a minimal app
+  that only builds and starts.
 - There is one test project, `Fourthwall.Domain.UnitTests`.
 
 ## Commands

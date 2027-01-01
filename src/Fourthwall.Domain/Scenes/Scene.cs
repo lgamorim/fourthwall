@@ -6,12 +6,20 @@ namespace Fourthwall.Domain.Scenes;
 /// follow-up, and an Ending has an outcome and no way out. Whether it is
 /// complete is validation's question, not the scene's.
 /// </summary>
+/// <remarks>
+/// Two rules the scene cannot judge alone, since it knows other aggregates
+/// by id: that a target is a scene of the same story, which
+/// <see cref="SceneLinking"/> enforces, and that its chapter is a chapter of
+/// its story, which <see cref="SceneChapterAssignment"/> enforces. The
+/// constructor and the members that set a target or the chapter are internal,
+/// so code outside the Domain goes through those services.
+/// </remarks>
 public sealed class Scene
 {
     private readonly List<Choice> _choices = [];
 
     /// <summary>Creates a Choice scene with no choices and no content.</summary>
-    public Scene(Guid id, Guid storyId, Guid chapterId)
+    internal Scene(Guid id, Guid storyId, Guid chapterId)
     {
         Id = id;
         StoryId = storyId;
@@ -51,7 +59,7 @@ public sealed class Scene
         Text = text;
     }
 
-    public void MoveToChapter(Guid chapterId) => ChapterId = chapterId;
+    internal void MoveToChapter(Guid chapterId) => ChapterId = chapterId;
 
     /// <summary>
     /// Changes the kind and discards what the new kind cannot carry: the
@@ -89,7 +97,7 @@ public sealed class Scene
         Outcome = outcome;
     }
 
-    public void SetFollowUp(Guid targetSceneId)
+    internal void SetFollowUp(Guid targetSceneId)
     {
         if (Kind != SceneKind.Linear)
         {
@@ -111,7 +119,7 @@ public sealed class Scene
     public void ClearImage() => Image = null;
 
     /// <summary>Adds a choice after the others and returns its id.</summary>
-    public Guid AddChoice(ChoiceLabel label, Guid targetSceneId)
+    internal Guid AddChoice(ChoiceLabel label, Guid targetSceneId)
     {
         ArgumentNullException.ThrowIfNull(label);
 
@@ -133,7 +141,7 @@ public sealed class Scene
         FindChoice(choiceId).Relabel(label);
     }
 
-    public void RetargetChoice(Guid choiceId, Guid targetSceneId) =>
+    internal void RetargetChoice(Guid choiceId, Guid targetSceneId) =>
         FindChoice(choiceId).Retarget(targetSceneId);
 
     /// <summary>

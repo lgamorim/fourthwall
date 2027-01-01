@@ -30,3 +30,20 @@ Each reading names its source.
   the refusal is a domain exception, and each such check has its own
   exception type. Reason: membership and roles are the `Story`'s own
   state, and the `Story` is the type that refuses.
+- Source: the plan of `M5`, which the maintainer approved on
+  2026-12-31. Reading of `overlays/design-domain-model.md`, "A rule
+  that reads the state of more than one aggregate belongs to none of
+  them. A domain service enforces it". When a domain service can
+  refuse a change, the constructor or method of the root that makes
+  that change is `internal`, so code outside `Fourthwall.Domain` makes
+  it only through the service. A member that a service calls and no
+  such rule can refuse stays public. `Fourthwall.Domain` grants
+  `InternalsVisibleTo` to `Fourthwall.Domain.UnitTests` and to no
+  other assembly, so the tests of a root's own rules still call the
+  root. Reason: while the member is public, a handler can call the
+  root and skip the rule, and only a review would notice. The change
+  that makes such a member `internal` is a deviation from
+  `core/testing-philosophy.md`, "Never write production code without a
+  failing test that motivates it": it has no failing test before it.
+  Reason: it adds no behaviour that a test could state, so the build
+  and the tests passing are its gate.

@@ -4,6 +4,14 @@ namespace Fourthwall.Domain.Stories;
 /// A story: its title, its start scene, its chapters and its members. Its
 /// scenes are aggregates of their own and refer to it by id.
 /// </summary>
+/// <remarks>
+/// Two rules the story cannot judge alone, since its scenes are not its
+/// state: that its start scene is one of its own scenes, which
+/// <see cref="StartSceneSelection"/> enforces, and that a chapter is removed
+/// only when it is empty, which <see cref="ChapterRemoval"/> enforces. The
+/// members that set the start scene and remove a chapter are internal, so
+/// code outside the Domain goes through those services.
+/// </remarks>
 public sealed class Story
 {
     private readonly List<Chapter> _chapters = [];
@@ -41,7 +49,7 @@ public sealed class Story
         Title = title;
     }
 
-    public void SetStartScene(Guid sceneId) => StartSceneId = sceneId;
+    internal void SetStartScene(Guid sceneId) => StartSceneId = sceneId;
 
     public void ClearStartScene() => StartSceneId = null;
 
@@ -77,10 +85,11 @@ public sealed class Story
     }
 
     /// <summary>
-    /// Removes a chapter. What becomes of the scenes that belong to it is a
-    /// rule across aggregates, which this root cannot see.
+    /// Removes a chapter. That no scene belongs to it is a rule across
+    /// aggregates, which this root cannot see and <see cref="ChapterRemoval"/>
+    /// enforces.
     /// </summary>
-    public void RemoveChapter(Guid chapterId)
+    internal void RemoveChapter(Guid chapterId)
     {
         var chapter = FindChapter(chapterId);
 

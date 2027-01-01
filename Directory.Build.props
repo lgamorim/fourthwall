@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <IsPackable>false</IsPackable>
-    <Version>0.1.0-preview.4</Version>
+    <Version>0.1.0-preview.5</Version>
   </PropertyGroup>
 
   <!-- The build reports an unnecessary using directive (IDE0005) only when
